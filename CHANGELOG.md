@@ -2,3 +2,8 @@
 ## v1.0 (2026-12-07)
 - Primera versión: 6 etapas + etapa 0 y cierre; 9 referencias, 3 scripts, 3 plantillas.
 - Decisión: distribución por defecto como PWA; tiendas opcionales (motivo: indicación del docente y plazo).
+
+## v1.1 (2026-12-08)
+- Primera prueba real: al escribir "Quiero crear una app para mi negocio" se activó otro skill instalado en el entorno (landing-negocio) en lugar de este. Causa: la descripción era demasiado genérica.
+- Cambio: la descripción ahora dice "APP MÓVIL", menciona MVP/prototipo y excluye explícitamente landings y sitios web.
+- Se documenta que el skill también puede invocarse a mano con `/mobile-app-builder`.

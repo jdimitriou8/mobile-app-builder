@@ -1,6 +1,6 @@
 ---
 name: mobile-app-builder
-description: Guía a un agente de IA para convertir la idea de cualquier negocio en una app móvil funcional (React Native + Expo, instalable como PWA o APK) paso a paso. Entrevista al usuario, genera requisitos e historias de usuario, diseña pantallas y datos, construye por incrementos, prueba, revisa seguridad y prepara la distribución. Úsalo cuando alguien quiera crear una app, un prototipo o un MVP para su emprendimiento, pyme o proyecto, aunque no sepa programar.
+description: Guía a un agente de IA para crear una APP MÓVIL funcional (React Native + Expo, instalable como PWA o APK) para cualquier negocio, de la idea al prototipo distribuible. Entrevista al usuario, genera requisitos e historias de usuario, diseña pantallas y base de datos, construye por incrementos, prueba, revisa seguridad y prepara la distribución. Úsalo cuando alguien diga que quiere crear una app, un MVP o un prototipo de app para su emprendimiento, pyme o proyecto, aunque no sepa programar. Si el usuario solo quiere una landing o página web informativa, no uses este skill.
 ---
 
 # mobile-app-builder
