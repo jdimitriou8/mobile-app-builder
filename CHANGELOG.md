@@ -7,3 +7,4 @@
 - Primera prueba real: al escribir "Quiero crear una app para mi negocio" se activó otro skill instalado en el entorno (landing-negocio) en lugar de este. Causa: la descripción era demasiado genérica.
 - Cambio: la descripción ahora dice "APP MÓVIL", menciona MVP/prototipo y excluye explícitamente landings y sitios web.
 - Se documenta que el skill también puede invocarse a mano con `/mobile-app-builder`.
+- Se añade `dist/mobile-app-builder.zip` (SKILL.md dentro de la carpeta mobile-app-builder) para subir el skill desde Settings → Capabilities → Skills.
