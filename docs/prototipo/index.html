@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SUPPLEFIT · Boceto clicable</title>
+<meta name="claude:search" content="Boceto clicable con datos ficticios de una tienda de suplementos deportivos. Se puede ver el catálogo, armar un carrito, seguir pedidos, conversar con un asistente de recomendaciones y cambiar a la vista del dueño con panel de pedidos y alertas. Parece una app móvil.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e9ecef;font-family:system-ui,sans-serif;color:#1b1f23}
+#phone{max-width:420px;margin:0 auto;min-height:100vh;background:#fff;display:flex;flex-direction:column;position:relative}
+header{background:#111;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+header b{font-size:18px;letter-spacing:1px}header b span{color:#ff6a00}
+.mode{background:#ff6a00;border:0;color:#fff;border-radius:16px;padding:8px 12px;font-size:13px;min-height:44px}
+main{flex:1;padding:14px 14px 80px;overflow:auto}
+nav{position:sticky;bottom:0;display:flex;background:#111}
+nav button{flex:1;background:none;border:0;color:#bbb;padding:10px 2px;font-size:12px;min-height:56px}
+nav button.on{color:#ff6a00;font-weight:700}
+h2{margin:6px 0 10px;font-size:20px}
+.card{border:1px solid #ddd;border-radius:12px;padding:12px;margin-bottom:10px;background:#fff}
+.row{display:flex;gap:10px;align-items:center}.img{width:64px;height:64px;border-radius:10px;background:#ddd;display:grid;place-items:center;font-size:28px;flex:none}
+.grow{flex:1}.muted{color:#666;font-size:13px}.price{font-weight:700;color:#ff6a00}
+.btn{background:#ff6a00;color:#fff;border:0;border-radius:10px;padding:12px 14px;font-size:15px;min-height:44px;width:100%;margin-top:8px}
+.btn.alt{background:#fff;color:#111;border:1px solid #111}.btn.sm{width:auto;margin:0;padding:8px 12px;min-height:44px}
+.chips{display:flex;gap:6px;overflow:auto;margin-bottom:10px}.chip{border:1px solid #bbb;border-radius:20px;padding:8px 12px;background:#fff;font-size:13px;white-space:nowrap;min-height:44px}
+.chip.on{background:#111;color:#fff}
+.tag{display:inline-block;border-radius:10px;padding:2px 8px;font-size:12px;background:#eee}
+.s-Recibido{background:#e3f2fd}.s-Pago{background:#fff3cd}.s-Pagado{background:#d4edda}.s-Enviado{background:#e0d4fc}.s-Entregado{background:#c8f0d0}.s-Rechazado{background:#f8d7da}
+.ia{font-size:12px;color:#7a3e00;background:#fff0e0;border-radius:8px;padding:4px 8px;display:inline-block;margin-top:6px}
+.bubble{padding:8px 12px;border-radius:14px;margin:6px 0;max-width:85%;font-size:14px}.bot{background:#f1f1f1}.me{background:#ff6a00;color:#fff;margin-left:auto}
+input,select{width:100%;padding:12px;border:1px solid #bbb;border-radius:10px;font-size:15px;margin:4px 0;min-height:44px}
+.alert{border-left:5px solid #ff6a00;background:#fff7f0;padding:10px;border-radius:8px;margin-bottom:8px;font-size:14px}.alert.red{border-color:#c0392b;background:#fdecea}
+.note{background:#fffbe6;border:1px dashed #c9a800;border-radius:8px;padding:8px;font-size:12px;margin-bottom:10px}
+</style></head><body>
+<div id="phone">
+<header><b>SUPPLE<span>FIT</span></b><button class="mode" id="mode">Vista: Cliente</button></header>
+<main id="v"></main><nav id="nav"></nav>
+</div>
+<script>
+// BOCETO con datos FICTICIOS. Nada se guarda ni se envía a ningún servicio.
+const P=[
+{id:1,n:"Whey Protein 2lb",c:"Proteínas",e:"🥛",p:42,m:38,d:"Para quienes buscan ganar masa muscular sin subir de peso de más."},
+{id:2,n:"Proteína Isolate 2lb",c:"Proteínas",e:"💪",p:55,m:50,d:"Para definir: alta proteína, bajo en azúcar y grasa."},
+{id:3,n:"Creatina Monohidrato 300g",c:"Creatinas",e:"⚡",p:24,m:21,d:"Para ganar fuerza y rendimiento en pesas."},
+{id:4,n:"Pre-entreno Explosivo",c:"Pre-entrenos",e:"🔥",p:30,m:27,d:"Para entrenar con más energía y enfoque en la mañana."},
+{id:5,n:"Mass Gainer 5lb",c:"Proteínas",e:"🍌",p:48,m:44,d:"Para quienes les cuesta subir de peso y necesitan más calorías."}];
+const ST=["Recibido","Pago por verificar","Pagado","Enviado","Entregado","Pago rechazado"];
+let S={admin:false,tab:"catalogo",cat:"Todos",det:null,cart:[],bot:[{b:1,t:"Hola 👋 Soy el asistente de SUPPLEFIT. Pregúntame precios, envíos o toca “Recomiéndame”."}],
+orders:[{id:1042,items:"Whey Protein 2lb x1",tot:45,st:"Enviado",g:"SERV-883201",mine:true},{id:1043,items:"Creatina x2",tot:50,st:"Pago por verificar",g:"",mine:false},{id:1044,items:"Pre-entreno x1",tot:33,st:"Recibido",g:"",mine:false}],
+alerts:[{t:"Nuevo pedido #1044",r:0},{t:"Pago recibido #1043 (por verificar)",r:0},{t:"Mensaje sin responder hace 35 min (cliente Ana)",r:1},{t:"Pedido #1042 sin cambios hace 2 días",r:1}],q:{n:0,a:[]},uses:0};
+const Q=["¿Cuál es tu objetivo? (ganar músculo / definir / rendimiento)","¿Cuánto pesas (kg)?","¿Cuántas veces entrenas por semana?","¿Tipo de cuerpo? (delgado / medio / robusto)","¿Presupuesto aproximado en $?","¿Qué suplementos ya tomas?"];
+const $=s=>document.querySelector(s),v=$("#v");
+function go(t,x){S.tab=t;if(x!==undefined)S.det=x;render()}
+$("#mode").onclick=()=>{S.admin=!S.admin;S.tab=S.admin?"panel":"catalogo";S.det=null;render()};
+function sc(s){return "s-"+s.split(" ")[0]}
+function render(){
+$("#mode").textContent="Vista: "+(S.admin?"Dueño":"Cliente");
+const T=S.admin?[["panel","📋","Pedidos"],["alertas","🔔","Alertas ("+S.alerts.length+")"]]:[["catalogo","🛍️","Catálogo"],["carrito","🛒","Carrito ("+S.cart.length+")"],["pedidos","📦","Mis pedidos"],["bot","🤖","Asistente"]];
+$("#nav").innerHTML=T.map(t=>`<button class="${S.tab==t[0]?"on":""}" onclick="go('${t[0]}',null)">${t[1]}<br>${t[2]}</button>`).join("");
+const f={catalogo,carrito,pedidos,bot,panel,alertas}[S.tab];v.innerHTML=`<div class="note">BOCETO con datos ficticios · Historias: ${{catalogo:"HU-01/02",carrito:"HU-03/04",pedidos:"HU-05/13",bot:"HU-07/08",panel:"HU-09/10/11",alertas:"HU-16"}[S.tab]}</div>`+f();}
+function catalogo(){
+if(S.det){const p=P.find(x=>x.id==S.det);return `<button class="chip" onclick="go('catalogo',null)">← Volver</button><div class="card"><div class="img" style="width:100%;height:140px;font-size:60px">${p.e}</div><h2>${p.n}</h2><p>${p.d}</p><p class="price">$${p.p} <span class="muted">· Por mayor (desde 5 u.): $${p.m} c/u</span></p><button class="btn" onclick="add(${p.id})">Agregar al carrito</button></div>`}
+const cats=["Todos","Proteínas","Creatinas","Pre-entrenos"];
+return `<h2>Catálogo</h2><div class="chips">${cats.map(c=>`<button class="chip ${S.cat==c?"on":""}" onclick="S.cat='${c}';render()">${c}</button>`).join("")}</div>`+P.filter(p=>S.cat=="Todos"||p.c==S.cat).map(p=>`<div class="card row" onclick="go('catalogo',${p.id})"><div class="img">${p.e}</div><div class="grow"><b>${p.n}</b><div class="muted">${p.d}</div><div class="price">$${p.p}</div></div></div>`).join("")}
+function add(id){S.cart.push(id);go("carrito",null)}
+function carrito(){
+if(!S.cart.length)return `<h2>Carrito</h2><div class="card muted">Tu carrito está vacío. Mira el catálogo 🛍️</div>`;
+const tot=S.cart.reduce((a,i)=>a+P.find(p=>p.id==i).p,0),env=5;
+return `<h2>Carrito</h2>${S.cart.map(i=>`<div class="card row"><div class="grow">${P.find(p=>p.id==i).n}</div><b>$${P.find(p=>p.id==i).p}</b></div>`).join("")}<div class="card">Envío (ejemplo): $${env}<br><b>Total: $${tot+env}</b></div>
+<h2>Pago por transferencia</h2><div class="card muted">Banco ficticio · Cuenta 000-000-000 · SUPPLEFIT<br><br>Comprobante: <input type="file"></div><button class="btn" onclick="order(${tot+env})">Confirmar pedido</button>`}
+function order(t){const id=1045+S.orders.length-3;S.orders.unshift({id,items:S.cart.length+" producto(s)",tot:t,st:"Pago por verificar",g:"",mine:true});S.alerts.unshift({t:"Nuevo pedido #"+id,r:0});S.cart=[];go("pedidos",null)}
+function pedidos(){const m=S.orders.filter(o=>o.mine);if(!m.length)return `<h2>Mis pedidos</h2><div class="card muted">Aún no tienes pedidos</div>`;
+return `<h2>Mis pedidos</h2>`+m.map(o=>`<div class="card"><b>Pedido #${o.id}</b> <span class="tag ${sc(o.st)}">${o.st}</span><div class="muted">${o.items} · $${o.tot}</div><div class="muted">Guía: ${o.g||"aún no asignada"}</div><div class="muted">${["Recibido","Pagado","Enviado","Entregado"].map(x=>(ST.indexOf(o.st)>=ST.indexOf(x)?"●":"○")+" "+x).join(" → ")}</div></div>`).join("")}
+function bot(){return `<h2>Asistente</h2>`+S.bot.map(m=>`<div class="bubble ${m.b?"bot":"me"}">${m.t}${m.ia?'<br><span class="ia">✨ Generado por IA</span>':""}</div>`).join("")+
+`<div class="chips" style="margin-top:8px">${["¿Cuánto cuesta el envío?","Precio de la creatina","¿Qué opciones de proteína hay?"].map(q=>`<button class="chip" onclick="ask('${q}')">${q}</button>`).join("")}<button class="chip on" onclick="rec()">✨ Recomiéndame</button></div>
+<div class="muted">Prototipo: respuestas simuladas, límite de ${3-S.uses} recomendaciones hoy.</div>`}
+function ask(q){S.bot.push({b:0,t:q});let a="No estoy seguro 🤔. ¿Quieres hablar con el dueño por WhatsApp? [Abrir WhatsApp]";
+if(/envío/i.test(q))a="El envío cuesta desde $5 en Guayaquil (repartidor local) y desde $7 con Servientrega a otras ciudades. (Dato ficticio)";
+if(/creatina/i.test(q))a="Creatina Monohidrato 300g: $24 (por mayor $21 desde 5 unidades).";
+if(/proteína/i.test(q))a="Tenemos Whey Protein 2lb ($42), Isolate 2lb ($55) y Mass Gainer 5lb ($48).";
+S.bot.push({b:1,t:a});render()}
+function rec(){if(S.uses>=3){S.bot.push({b:1,t:"Llegaste al límite de recomendaciones de hoy. Vuelve mañana o escribe al dueño por WhatsApp."});return render()}
+S.q={n:0,a:[]};S.bot.push({b:1,t:Q[0]});S.recMode=true;render()
+setTimeout(()=>{const i=document.createElement("div");i.id="qa";i.innerHTML=`<input id="ans" placeholder="Tu respuesta"><button class="btn" onclick="ans()">Responder</button>`;v.appendChild(i)},0)}
+function ans(){const a=$("#ans").value||"-";S.bot.push({b:0,t:a});S.q.a.push(a);S.q.n++;
+if(S.q.n<Q.length){S.bot.push({b:1,t:Q[S.q.n]});render();const i=document.createElement("div");i.innerHTML=`<input id="ans" placeholder="Tu respuesta"><button class="btn" onclick="ans()">Responder</button>`;v.appendChild(i)}
+else{S.uses++;const g=(S.q.a[0]||"").toLowerCase();let r=g.includes("defin")?[2,3]:g.includes("rend")?[4,3]:[1,3,5];
+S.bot.push({b:1,ia:1,t:"Según lo que me contaste, te sugiero: "+r.map(i=>P.find(p=>p.id==i).n).join(", ")+". Son sugerencias generales, no consejo médico ni dosis."});render()}}
+function panel(){return `<h2>Pedidos</h2>`+S.orders.map(o=>`<div class="card"><b>#${o.id}</b> <span class="tag ${sc(o.st)}">${o.st}</span><div class="muted">${o.items} · $${o.tot}</div>
+<select onchange="setSt(${o.id},this.value)">${ST.map(s=>`<option ${s==o.st?"selected":""}>${s}</option>`).join("")}</select>
+<input placeholder="Código de guía" value="${o.g}" onchange="setG(${o.id},this.value)"></div>`).join("")}
+function setSt(id,s){const o=S.orders.find(o=>o.id==id);o.st=s;S.alerts.unshift({t:"Pedido #"+id+": "+s,r:s=="Pago rechazado"?1:0});render()}
+function setG(id,g){S.orders.find(o=>o.id==id).g=g}
+function alertas(){return `<h2>Alertas</h2>`+S.alerts.map(a=>`<div class="alert ${a.r?"red":""}">${a.r?"⚠️":"🔔"} ${a.t}</div>`).join("")}
+render();
+</script></body></html>
