@@ -1,0 +1,31 @@
+import { PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_700Bold } from "@expo-google-fonts/plus-jakarta-sans";
+import { Sora_700Bold } from "@expo-google-fonts/sora";
+import { useFonts } from "expo-font";
+import { Stack } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { View } from "react-native";
+import { SessionProvider } from "../lib/session";
+import { colors } from "../lib/theme";
+
+export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts({
+    Sora_700Bold,
+    PlusJakartaSans_400Regular,
+    PlusJakartaSans_500Medium,
+    PlusJakartaSans_700Bold,
+  });
+  // Si las tipografías fallan, la app sigue con la letra del sistema.
+  if (!fontsLoaded && !fontError) return null;
+
+  return (
+    <SessionProvider>
+      <StatusBar style="light" />
+      {/* En computador la app se ve como un celular centrado. */}
+      <View style={{ flex: 1, backgroundColor: colors.page, alignItems: "center" }}>
+        <View style={{ flex: 1, width: "100%", maxWidth: 480, backgroundColor: colors.bone }}>
+          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bone } }} />
+        </View>
+      </View>
+    </SessionProvider>
+  );
+}

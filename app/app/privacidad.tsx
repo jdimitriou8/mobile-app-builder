@@ -1,0 +1,44 @@
+import { router } from "expo-router";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { AppHeader } from "../components/AppHeader";
+import { Button } from "../components/Button";
+import { colors, fonts } from "../lib/theme";
+
+// Página pública: se abre en /privacidad sin necesidad de entrar a la app.
+const SECTIONS: { title: string; text: string }[] = [
+  { title: "Responsable", text: "SUPPLEFIT, tienda de suplementos deportivos de Guayaquil, Ecuador. Correo de contacto: se publicará antes del lanzamiento." },
+  { title: "Datos que recopilamos", text: "En esta versión de prueba no pedimos correo, nombre, teléfono ni dirección. Al tocar \"Probar como cliente\" solo se guarda en tu propio dispositivo que entraste en modo demostración. Los productos, pedidos y mensajes que ves son datos de ejemplo." },
+  { title: "Para qué los usamos", text: "Solo para que la app recuerde que ya entraste y puedas seguir donde te quedaste. No los usamos para publicidad ni los vendemos." },
+  { title: "Servicios de terceros", text: "Por ahora ninguno: la app no envía tus datos a ningún servicio externo. Si más adelante conectamos cuentas de usuario o un servicio de inteligencia artificial, actualizaremos esta página e indicaremos qué datos se usan." },
+  { title: "Contenido generado por IA", text: "Las recomendaciones del asistente se marcan como \"Generado por IA\", pueden contener errores y no sustituyen la asesoría de un profesional de la salud o de la nutrición." },
+  { title: "Conservación y tus derechos", text: "Lo guardado en tu dispositivo lo puedes borrar en cualquier momento tocando \"Salir de la demo\" o limpiando los datos del navegador. Podrás pedir acceso, corrección o eliminación de tus datos escribiendo al correo de contacto cuando se publique." },
+  { title: "Menores", text: "La app no está dirigida a menores de 18 años." },
+  { title: "Cambios", text: "Publicaremos cualquier cambio en esta misma dirección." },
+];
+
+export default function Privacidad() {
+  return (
+    <View style={{ flex: 1 }}>
+      <AppHeader />
+      <ScrollView contentContainerStyle={styles.body}>
+        <Text style={styles.h1} accessibilityRole="header">Política de privacidad</Text>
+        <Text style={styles.date}>Última actualización: 10 de diciembre de 2026</Text>
+        {SECTIONS.map((s) => (
+          <View key={s.title} style={{ marginTop: 14 }}>
+            <Text style={styles.h2}>{s.title}</Text>
+            <Text style={styles.p}>{s.text}</Text>
+          </View>
+        ))}
+        <Button label="Volver al inicio" variant="light" onPress={() => router.replace("/")} style={{ marginTop: 24 }} />
+      </ScrollView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  body: { padding: 18, paddingBottom: 40 },
+  h1: { fontFamily: fonts.title, fontSize: 22, color: colors.ink },
+  date: { fontFamily: fonts.body, fontSize: 12, color: colors.muted, marginTop: 4 },
+  h2: { fontFamily: fonts.title, fontSize: 15, color: colors.ink },
+  p: { fontFamily: fonts.body, fontSize: 14, color: colors.inkSoft, marginTop: 4, lineHeight: 21 },
+});
