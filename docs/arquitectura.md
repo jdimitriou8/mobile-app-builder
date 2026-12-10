@@ -71,7 +71,7 @@ Si el prototipo pasa a producto real, la verificación de pagos y las guías aut
 
 ## 5. Dónde vive cada clave
 - App (público, sin riesgo): URL de Supabase y clave `anon`, protegidas por RLS.
-- Solo servidor (Edge Functions, secretos de Supabase): clave `service_role`, clave de la API de IA, claves de Servientrega o del banco.
+- Solo servidor (Edge Functions, secretos de Supabase): la clave de administrador de Supabase, la clave de la API de IA, claves de Servientrega o del banco.
 - Nunca en el código ni en el repositorio. Se ejecuta `scripts/scan-secrets.sh` antes de cada commit.
 
 ## 6. Estados de pantalla
