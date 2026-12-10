@@ -1,5 +1,5 @@
 # Arquitectura y diseño — SUPPLEFIT (prototipo)
-Estado: borrador pendiente de confirmación. Boceto clicable: `docs/prototipo/index.html`.
+Estado: confirmado por el usuario el 2026-12-10 (boceto aprobado, stack Expo + Supabase, el dueño entra con su propia cuenta con rol dueño). Boceto clicable: `docs/prototipo/index.html`.
 Alcance: PROTOTIPO para probar poco a poco. Los servicios externos (verificación bancaria, Servientrega, mapa satelital real, WhatsApp, IA de pago) se **simulan** con datos de ejemplo; las versiones reales pasan a la Versión 2.
 
 ## 1. Principio de diseño: todo automático, el dueño solo supervisa
@@ -82,7 +82,7 @@ Cargando, vacío ("Aún no tienes pedidos"), error con "Reintentar" y sin conexi
 - Todo texto generado por IA muestra "✨ Generado por IA", sin dosis ni consejos médicos.
 - Límite de 5 recomendaciones por usuario y día.
 
-## 8. Decisiones abiertas
-1. ¿Confirmas el stack Expo + Supabase?
-2. ¿El dueño usará la misma app con su propia cuenta (rol `dueno`)? Es lo propuesto.
-3. Los nombres de los estados y sus textos son una propuesta; ajústalos si quieres.
+## 8. Decisiones (resueltas el 2026-12-10)
+1. Stack Expo + Supabase: confirmado.
+2. El dueño usa la misma app con su propia cuenta (rol `dueno`): confirmado.
+3. Los nombres de los estados y sus textos quedan como en el boceto aprobado.
