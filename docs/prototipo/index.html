@@ -1,92 +1,166 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SUPPLEFIT · Boceto clicable</title>
-<meta name="claude:search" content="Boceto clicable con datos ficticios de una tienda de suplementos deportivos. Se puede ver el catálogo, armar un carrito, seguir pedidos, conversar con un asistente de recomendaciones y cambiar a la vista del dueño con panel de pedidos y alertas. Parece una app móvil.">
+<meta name="claude:search" content="Boceto clicable con datos ficticios de una tienda de suplementos deportivos en rojo apagado, blanco hueso y negro. El cliente ve catálogo, carrito, pedidos con mapa satelital simulado y un asistente de chat libre. El dueño ve un panel automático con flujo, mapa de pedidos y solo las excepciones que requieren atención.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#e9ecef;font-family:system-ui,sans-serif;color:#1b1f23}
-#phone{max-width:420px;margin:0 auto;min-height:100vh;background:#fff;display:flex;flex-direction:column;position:relative}
-header{background:#111;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
-header b{font-size:18px;letter-spacing:1px}header b span{color:#ff6a00}
-.mode{background:#ff6a00;border:0;color:#fff;border-radius:16px;padding:8px 12px;font-size:13px;min-height:44px}
-main{flex:1;padding:14px 14px 80px;overflow:auto}
-nav{position:sticky;bottom:0;display:flex;background:#111}
-nav button{flex:1;background:none;border:0;color:#bbb;padding:10px 2px;font-size:12px;min-height:56px}
-nav button.on{color:#ff6a00;font-weight:700}
-h2{margin:6px 0 10px;font-size:20px}
-.card{border:1px solid #ddd;border-radius:12px;padding:12px;margin-bottom:10px;background:#fff}
-.row{display:flex;gap:10px;align-items:center}.img{width:64px;height:64px;border-radius:10px;background:#ddd;display:grid;place-items:center;font-size:28px;flex:none}
-.grow{flex:1}.muted{color:#666;font-size:13px}.price{font-weight:700;color:#ff6a00}
-.btn{background:#ff6a00;color:#fff;border:0;border-radius:10px;padding:12px 14px;font-size:15px;min-height:44px;width:100%;margin-top:8px}
-.btn.alt{background:#fff;color:#111;border:1px solid #111}.btn.sm{width:auto;margin:0;padding:8px 12px;min-height:44px}
-.chips{display:flex;gap:6px;overflow:auto;margin-bottom:10px}.chip{border:1px solid #bbb;border-radius:20px;padding:8px 12px;background:#fff;font-size:13px;white-space:nowrap;min-height:44px}
-.chip.on{background:#111;color:#fff}
-.tag{display:inline-block;border-radius:10px;padding:2px 8px;font-size:12px;background:#eee}
-.s-Recibido{background:#e3f2fd}.s-Pago{background:#fff3cd}.s-Pagado{background:#d4edda}.s-Enviado{background:#e0d4fc}.s-Entregado{background:#c8f0d0}.s-Rechazado{background:#f8d7da}
-.ia{font-size:12px;color:#7a3e00;background:#fff0e0;border-radius:8px;padding:4px 8px;display:inline-block;margin-top:6px}
-.bubble{padding:8px 12px;border-radius:14px;margin:6px 0;max-width:85%;font-size:14px}.bot{background:#f1f1f1}.me{background:#ff6a00;color:#fff;margin-left:auto}
-input,select{width:100%;padding:12px;border:1px solid #bbb;border-radius:10px;font-size:15px;margin:4px 0;min-height:44px}
-.alert{border-left:5px solid #ff6a00;background:#fff7f0;padding:10px;border-radius:8px;margin-bottom:8px;font-size:14px}.alert.red{border-color:#c0392b;background:#fdecea}
-.note{background:#fffbe6;border:1px dashed #c9a800;border-radius:8px;padding:8px;font-size:12px;margin-bottom:10px}
+:root{--red:#a8403c;--red-d:#7c2c29;--bone:#f4efe6;--card:#fbf8f2;--line:#e0d8c8;--ink:#171414;--mut:#6b6459;--ok:#4d7a52}
+*{box-sizing:border-box}
+body{margin:0;background:#d9d2c3;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink)}
+#phone{max-width:420px;margin:0 auto;min-height:100vh;background:var(--bone);display:flex;flex-direction:column;box-shadow:0 0 30px #0003}
+header{background:var(--ink);color:var(--bone);padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+header b{font-family:Sora,sans-serif;font-size:19px;letter-spacing:1.5px}header b span{color:#d0605a}
+button{font-family:inherit;cursor:pointer;color:var(--ink)}
+.mode{background:var(--bone);color:var(--ink);border:0;border-radius:18px;padding:8px 14px;font-size:13px;font-weight:700;min-height:44px;box-shadow:0 3px 0 #b9ae98,inset 0 1px 0 #fff}
+.mode:active{transform:translateY(2px);box-shadow:0 1px 0 #b9ae98}
+main{flex:1;padding:14px 14px 90px;overflow:auto}
+h2{font-family:Sora,sans-serif;margin:6px 0 10px;font-size:21px}
+h3{font-family:Sora,sans-serif;margin:14px 0 6px;font-size:15px}
+nav{position:sticky;bottom:0;display:flex;gap:6px;padding:8px;background:var(--ink)}
+nav button{flex:1;border:0;border-radius:12px;background:linear-gradient(#3a3535,#262222);color:#d8d0c2;padding:6px 2px;font-size:11px;font-weight:500;min-height:56px;box-shadow:0 4px 0 #0b0909,inset 0 1px 0 #ffffff22;transition:.15s}
+nav button .ic{display:block;font-size:19px;line-height:1.2}
+nav button:active{transform:translateY(3px);box-shadow:0 1px 0 #0b0909}
+nav button.on{background:linear-gradient(#c0524d,var(--red));color:#fff;font-weight:700;box-shadow:0 4px 0 var(--red-d),0 0 14px #a8403c88,inset 0 1px 0 #ffffff44;animation:pop .35s ease-out}
+@keyframes pop{0%{transform:scale(.88)}60%{transform:scale(1.07)}100%{transform:scale(1)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 2px 0 var(--line)}
+.row{display:flex;gap:10px;align-items:center}.grow{flex:1}
+.img{width:64px;height:64px;border-radius:12px;background:#e8dfcd;display:grid;place-items:center;font-size:30px;flex:none}
+.muted{color:var(--mut);font-size:13px}.price{font-weight:700;color:var(--red)}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:13px;font-size:15px;font-weight:700;min-height:48px;margin-top:8px;background:linear-gradient(#bb4f4a,var(--red));color:#fff;box-shadow:0 4px 0 var(--red-d),inset 0 1px 0 #ffffff44;transition:.1s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--red-d)}
+.btn.alt{background:linear-gradient(#fff,#ece4d4);color:var(--ink);box-shadow:0 4px 0 #b9ae98,inset 0 1px 0 #fff}
+.chips{display:flex;gap:8px;overflow:auto;padding:2px 2px 8px;margin-bottom:6px}
+.chip{flex:none;border:1px solid var(--line);border-radius:22px;padding:9px 15px;font-size:13px;font-weight:500;min-height:44px;background:linear-gradient(#fff,#ece4d4);color:var(--ink);box-shadow:0 3px 0 #b9ae98,inset 0 1px 0 #fff;transition:.15s}
+.chip:active{transform:translateY(2px);box-shadow:0 1px 0 #b9ae98}
+.chip.on{background:linear-gradient(#2c2727,var(--ink));color:var(--bone);border-color:var(--ink);font-weight:700;box-shadow:0 3px 0 #000,0 0 0 2px #a8403c66;animation:pop .35s ease-out}
+.chip.on::before{content:"✓ "}
+.tag{display:inline-block;border-radius:10px;padding:3px 9px;font-size:12px;font-weight:700;background:#e8dfcd}
+.t-ok{background:#d9e8d6;color:#2f5a35}.t-wait{background:#f3e3b8;color:#6b5210}.t-bad{background:#f1cfcc;color:var(--red-d)}.t-go{background:#d6dfee;color:#2b3f66}
+.ia{font-size:12px;color:var(--red-d);background:#f1d9d5;border-radius:8px;padding:3px 8px;display:inline-block;margin-top:6px;font-weight:700}
+.bubble{padding:9px 13px;border-radius:16px;margin:7px 0;max-width:86%;font-size:14px;line-height:1.4;animation:in .25s}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.bot{background:var(--card);border:1px solid var(--line)}.me{background:var(--ink);color:var(--bone);margin-left:auto}
+input,select,textarea{width:100%;padding:12px;border:1px solid #cfc5b0;border-radius:12px;font:inherit;font-size:15px;margin:4px 0;min-height:46px;background:#fff;color:var(--ink)}
+.send{display:flex;gap:8px;align-items:center}.send .btn{width:auto;margin:0;padding:0 18px}
+.note{background:#efe5c9;border:1px dashed #b39b4d;border-radius:10px;padding:8px 10px;font-size:12px;margin-bottom:10px;color:#4a3f1c}
+.alert{border-left:5px solid var(--ink);background:var(--card);padding:10px;border-radius:10px;margin-bottom:8px;font-size:14px}.alert.red{border-color:var(--red);background:#f6e3e0}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kpi{background:var(--ink);color:var(--bone);border-radius:14px;padding:12px;box-shadow:0 3px 0 #000}.kpi b{font-family:Sora,sans-serif;font-size:24px;display:block}.kpi span{font-size:12px;color:#cfc6b6}
+.steps{display:flex;gap:2px;margin:8px 0 2px}.steps i{flex:1;height:7px;border-radius:4px;background:#ddd3bf}.steps i.d{background:var(--ok)}.steps i.c{background:var(--red);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.4}}
+.tl{margin:6px 0 0;padding:0;list-style:none;font-size:13px}.tl li{padding:3px 0 3px 18px;position:relative;color:var(--mut)}.tl li::before{content:"○";position:absolute;left:0}.tl li.d{color:var(--ink)}.tl li.d::before{content:"●";color:var(--ok)}.tl li.c{color:var(--red);font-weight:700}.tl li.c::before{content:"◉";color:var(--red)}
+svg.map{width:100%;border-radius:14px;border:2px solid var(--ink);display:block;background:#2f3d2a}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;margin:6px 0}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
 </style></head><body>
 <div id="phone">
 <header><b>SUPPLE<span>FIT</span></b><button class="mode" id="mode">Vista: Cliente</button></header>
 <main id="v"></main><nav id="nav"></nav>
 </div>
 <script>
-// BOCETO con datos FICTICIOS. Nada se guarda ni se envía a ningún servicio.
+// BOCETO con datos FICTICIOS. Nada se guarda ni se envía a ningún servicio. Pagos, guías, mapa e IA están SIMULADOS.
 const P=[
-{id:1,n:"Whey Protein 2lb",c:"Proteínas",e:"🥛",p:42,m:38,d:"Para quienes buscan ganar masa muscular sin subir de peso de más."},
-{id:2,n:"Proteína Isolate 2lb",c:"Proteínas",e:"💪",p:55,m:50,d:"Para definir: alta proteína, bajo en azúcar y grasa."},
-{id:3,n:"Creatina Monohidrato 300g",c:"Creatinas",e:"⚡",p:24,m:21,d:"Para ganar fuerza y rendimiento en pesas."},
-{id:4,n:"Pre-entreno Explosivo",c:"Pre-entrenos",e:"🔥",p:30,m:27,d:"Para entrenar con más energía y enfoque en la mañana."},
-{id:5,n:"Mass Gainer 5lb",c:"Proteínas",e:"🍌",p:48,m:44,d:"Para quienes les cuesta subir de peso y necesitan más calorías."}];
-const ST=["Recibido","Pago por verificar","Pagado","Enviado","Entregado","Pago rechazado"];
-let S={admin:false,tab:"catalogo",cat:"Todos",det:null,cart:[],bot:[{b:1,t:"Hola 👋 Soy el asistente de SUPPLEFIT. Pregúntame precios, envíos o toca “Recomiéndame”."}],
-orders:[{id:1042,items:"Whey Protein 2lb x1",tot:45,st:"Enviado",g:"SERV-883201",mine:true},{id:1043,items:"Creatina x2",tot:50,st:"Pago por verificar",g:"",mine:false},{id:1044,items:"Pre-entreno x1",tot:33,st:"Recibido",g:"",mine:false}],
-alerts:[{t:"Nuevo pedido #1044",r:0},{t:"Pago recibido #1043 (por verificar)",r:0},{t:"Mensaje sin responder hace 35 min (cliente Ana)",r:1},{t:"Pedido #1042 sin cambios hace 2 días",r:1}],q:{n:0,a:[]},uses:0};
-const Q=["¿Cuál es tu objetivo? (ganar músculo / definir / rendimiento)","¿Cuánto pesas (kg)?","¿Cuántas veces entrenas por semana?","¿Tipo de cuerpo? (delgado / medio / robusto)","¿Presupuesto aproximado en $?","¿Qué suplementos ya tomas?"];
+{id:1,n:"Whey Protein 2lb",c:"Proteínas",e:"🥛",p:42,m:38,k:"whey",d:"Para quienes buscan ganar masa muscular sin subir de peso de más.",g:"masa"},
+{id:2,n:"Proteína Isolate 2lb",c:"Proteínas",e:"💪",p:55,m:50,k:"isolate",d:"Para definir: alta proteína, bajo en azúcar y grasa.",g:"definir"},
+{id:3,n:"Creatina Monohidrato 300g",c:"Creatinas",e:"⚡",p:24,m:21,k:"creatina",d:"Para ganar fuerza y rendimiento en pesas.",g:"masa"},
+{id:4,n:"Pre-entreno Explosivo",c:"Pre-entrenos",e:"🔥",p:30,m:27,k:"pre",d:"Para entrenar con más energía y enfoque.",g:"energia"},
+{id:5,n:"Mass Gainer 5lb",c:"Proteínas",e:"🍌",p:48,m:44,k:"gainer",d:"Para quienes les cuesta subir de peso y necesitan más calorías.",g:"volumen"}];
+const STG=["Pedido recibido","Pago verificado","Preparando","Enviado","En camino","Entregado"];
+// destinos ficticios en el mapa (x,y) ; bodega en B
+const B={x:55,y:205};
+const D=[{x:300,y:70},{x:230,y:150},{x:340,y:190},{x:140,y:60},{x:260,y:40}];
+let S={admin:false,tab:"catalogo",cat:"Todos",det:null,ver:null,cart:[],uses:0,prof:{},demoPay:"ok",
+bot:[{b:1,t:"Hola 👋 Soy el asistente de SUPPLEFIT. Escríbeme lo que necesites con tus palabras: precios, envíos, el estado de tu pedido o qué suplemento te conviene."}],
+orders:[{id:1042,items:"Whey Protein 2lb x1",tot:47,s:4,g:"SERV-883201",mine:true,d:0,rej:false,ago:"hace 3 h"},
+{id:1043,items:"Creatina x2",tot:53,s:2,g:"",mine:false,d:1,rej:false,ago:"hace 40 min"},
+{id:1044,items:"Pre-entreno x1",tot:35,s:1,g:"",mine:false,d:2,rej:false,ago:"hace 10 min"},
+{id:1045,items:"Mass Gainer x3",tot:96,s:0,g:"",mine:false,d:3,rej:true,ago:"hace 25 min"}],
+feed:["✅ Pago verificado automáticamente · #1044","🚚 Guía SERV-883201 asignada y cliente avisado · #1042","❌ Pago rechazado (monto distinto) · #1045 · cliente ya avisado"],
+pend:[{q:"¿Hacen envíos a Cuenca el mismo día?",min:35,by:"Ana"}]};
 const $=s=>document.querySelector(s),v=$("#v");
-function go(t,x){S.tab=t;if(x!==undefined)S.det=x;render()}
-$("#mode").onclick=()=>{S.admin=!S.admin;S.tab=S.admin?"panel":"catalogo";S.det=null;render()};
-function sc(s){return "s-"+s.split(" ")[0]}
-function render(){
-$("#mode").textContent="Vista: "+(S.admin?"Dueño":"Cliente");
-const T=S.admin?[["panel","📋","Pedidos"],["alertas","🔔","Alertas ("+S.alerts.length+")"]]:[["catalogo","🛍️","Catálogo"],["carrito","🛒","Carrito ("+S.cart.length+")"],["pedidos","📦","Mis pedidos"],["bot","🤖","Asistente"]];
-$("#nav").innerHTML=T.map(t=>`<button class="${S.tab==t[0]?"on":""}" onclick="go('${t[0]}',null)">${t[1]}<br>${t[2]}</button>`).join("");
-const f={catalogo,carrito,pedidos,bot,panel,alertas}[S.tab];v.innerHTML=`<div class="note">BOCETO con datos ficticios · Historias: ${{catalogo:"HU-01/02",carrito:"HU-03/04",pedidos:"HU-05/13",bot:"HU-07/08",panel:"HU-09/10/11",alertas:"HU-16"}[S.tab]}</div>`+f();}
+function go(t,x){S.tab=t;S.det=x===undefined?null:x;S.ver=null;render()}
+$("#mode").onclick=()=>{S.admin=!S.admin;go(S.admin?"flujo":"catalogo")};
+function badge(o){if(o.rej)return `<span class="tag t-bad">Pago rechazado</span>`;return `<span class="tag ${o.s==5?"t-ok":o.s>=3?"t-go":"t-wait"}">${STG[o.s]}</span>`}
+function steps(o){return `<div class="steps">${STG.map((_,i)=>`<i class="${i<o.s?"d":i==o.s&&!o.rej?"c":""}"></i>`).join("")}</div>`}
+function tl(o){return `<ul class="tl">${STG.map((x,i)=>`<li class="${i<o.s?"d":i==o.s&&!o.rej?"c":""}">${x}${i==3&&o.g&&i<=o.s?" · guía "+o.g:""}</li>`).join("")}</ul>`}
+/* ---------- MAPA SATELITAL SIMULADO ---------- */
+function ctl(d){return {x:(B.x+d.x)/2-20,y:Math.min(B.y,d.y)-45}}
+function pt(d,t){const c=ctl(d),u=1-t;return {x:u*u*B.x+2*u*t*c.x+t*t*d.x,y:u*u*B.y+2*u*t*c.y+t*t*d.y}}
+function sat(os,single){
+let blocks="";let r=7;const rnd=()=>(r=(r*9301+49297)%233280)/233280;
+for(let i=0;i<70;i++){const x=20+rnd()*350,y=15+rnd()*215,w=8+rnd()*18,h=6+rnd()*14;blocks+=`<rect x="${x|0}" y="${y|0}" width="${w|0}" height="${h|0}" fill="${["#6d6557","#7a7061","#5a5346","#857a68"][i%4]}" opacity=".8"/>`}
+let m=`<svg class="map" viewBox="0 0 400 260" role="img" aria-label="Mapa satelital simulado"><defs><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="3" seed="3"/><feColorMatrix values="0 0 0 0 .1 0 0 0 0 .18 0 0 0 0 .08 0 0 0 .7 0"/></filter></defs>
+<rect width="400" height="260" fill="#33432d"/><rect width="400" height="260" filter="url(#n)"/>
+<path d="M0 232 C90 215 160 245 250 225 S370 200 400 215 L400 260 L0 260Z" fill="#1d3947"/>${blocks}
+<g stroke="#b9ae98" stroke-width="2" opacity=".55"><path d="M0 120 H400"/><path d="M110 0 V260"/><path d="M0 40 L400 190"/><path d="M280 0 V230"/></g>
+<g><circle cx="${B.x}" cy="${B.y}" r="9" fill="#171414" stroke="#f4efe6" stroke-width="2"/><text x="${B.x}" y="${B.y+4}" font-size="11" text-anchor="middle">🏬</text><text x="${B.x+12}" y="${B.y+4}" font-size="10" fill="#f4efe6" font-weight="700">SUPPLEFIT</text></g>`;
+os.forEach(o=>{const d=D[o.d];const col=o.rej?"#d0605a":o.s>=5?"#7fbf86":o.s>=3?"#8fb4ee":"#f0d98a";
+if(o.s>=2&&!o.rej)m+=`<path d="M${B.x} ${B.y} Q${ctl(d).x} ${ctl(d).y} ${d.x} ${d.y}" fill="none" stroke="#f4efe6" stroke-width="2" stroke-dasharray="5 4" opacity=".8"/>`;
+m+=`<circle cx="${d.x}" cy="${d.y}" r="8" fill="${col}" stroke="#171414" stroke-width="2"/><text x="${d.x}" y="${d.y-12}" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" stroke="#000" stroke-width=".4">#${o.id}</text>`;
+if(o.s>=3&&o.s<5){const t=o.s==3?.15:.6,p=pt(d,t);m+=`<circle cx="${p.x}" cy="${p.y}" r="11" fill="#f4efe6" stroke="#a8403c" stroke-width="3"><animate attributeName="r" values="10;13;10" dur="1.4s" repeatCount="indefinite"/></circle><text x="${p.x}" y="${p.y+5}" font-size="13" text-anchor="middle">🚚</text>`}});
+return m+`</svg><div class="muted" style="margin-top:4px">🛰️ Mapa satelital <b>simulado</b>. En la versión real se usará un mapa con imágenes satelitales y la ubicación del repartidor.</div>`}
+/* ---------- CLIENTE ---------- */
 function catalogo(){
-if(S.det){const p=P.find(x=>x.id==S.det);return `<button class="chip" onclick="go('catalogo',null)">← Volver</button><div class="card"><div class="img" style="width:100%;height:140px;font-size:60px">${p.e}</div><h2>${p.n}</h2><p>${p.d}</p><p class="price">$${p.p} <span class="muted">· Por mayor (desde 5 u.): $${p.m} c/u</span></p><button class="btn" onclick="add(${p.id})">Agregar al carrito</button></div>`}
+if(S.det){const p=P.find(x=>x.id==S.det);return `<button class="chip" onclick="go('catalogo')">← Volver</button><div class="card"><div class="img" style="width:100%;height:140px;font-size:60px">${p.e}</div><h2>${p.n}</h2><p>${p.d}</p><p class="price">$${p.p} <span class="muted">· Por mayor (desde 5 u.): $${p.m} c/u</span></p><button class="btn" onclick="add(${p.id})">Agregar al carrito</button></div>`}
 const cats=["Todos","Proteínas","Creatinas","Pre-entrenos"];
 return `<h2>Catálogo</h2><div class="chips">${cats.map(c=>`<button class="chip ${S.cat==c?"on":""}" onclick="S.cat='${c}';render()">${c}</button>`).join("")}</div>`+P.filter(p=>S.cat=="Todos"||p.c==S.cat).map(p=>`<div class="card row" onclick="go('catalogo',${p.id})"><div class="img">${p.e}</div><div class="grow"><b>${p.n}</b><div class="muted">${p.d}</div><div class="price">$${p.p}</div></div></div>`).join("")}
-function add(id){S.cart.push(id);go("carrito",null)}
+function add(id){S.cart.push(id);go("carrito")}
 function carrito(){
 if(!S.cart.length)return `<h2>Carrito</h2><div class="card muted">Tu carrito está vacío. Mira el catálogo 🛍️</div>`;
 const tot=S.cart.reduce((a,i)=>a+P.find(p=>p.id==i).p,0),env=5;
 return `<h2>Carrito</h2>${S.cart.map(i=>`<div class="card row"><div class="grow">${P.find(p=>p.id==i).n}</div><b>$${P.find(p=>p.id==i).p}</b></div>`).join("")}<div class="card">Envío (ejemplo): $${env}<br><b>Total: $${tot+env}</b></div>
-<h2>Pago por transferencia</h2><div class="card muted">Banco ficticio · Cuenta 000-000-000 · SUPPLEFIT<br><br>Comprobante: <input type="file"></div><button class="btn" onclick="order(${tot+env})">Confirmar pedido</button>`}
-function order(t){const id=1045+S.orders.length-3;S.orders.unshift({id,items:S.cart.length+" producto(s)",tot:t,st:"Pago por verificar",g:"",mine:true});S.alerts.unshift({t:"Nuevo pedido #"+id,r:0});S.cart=[];go("pedidos",null)}
-function pedidos(){const m=S.orders.filter(o=>o.mine);if(!m.length)return `<h2>Mis pedidos</h2><div class="card muted">Aún no tienes pedidos</div>`;
-return `<h2>Mis pedidos</h2>`+m.map(o=>`<div class="card"><b>Pedido #${o.id}</b> <span class="tag ${sc(o.st)}">${o.st}</span><div class="muted">${o.items} · $${o.tot}</div><div class="muted">Guía: ${o.g||"aún no asignada"}</div><div class="muted">${["Recibido","Pagado","Enviado","Entregado"].map(x=>(ST.indexOf(o.st)>=ST.indexOf(x)?"●":"○")+" "+x).join(" → ")}</div></div>`).join("")}
-function bot(){return `<h2>Asistente</h2>`+S.bot.map(m=>`<div class="bubble ${m.b?"bot":"me"}">${m.t}${m.ia?'<br><span class="ia">✨ Generado por IA</span>':""}</div>`).join("")+
-`<div class="chips" style="margin-top:8px">${["¿Cuánto cuesta el envío?","Precio de la creatina","¿Qué opciones de proteína hay?"].map(q=>`<button class="chip" onclick="ask('${q}')">${q}</button>`).join("")}<button class="chip on" onclick="rec()">✨ Recomiéndame</button></div>
-<div class="muted">Prototipo: respuestas simuladas, límite de ${3-S.uses} recomendaciones hoy.</div>`}
-function ask(q){S.bot.push({b:0,t:q});let a="No estoy seguro 🤔. ¿Quieres hablar con el dueño por WhatsApp? [Abrir WhatsApp]";
-if(/envío/i.test(q))a="El envío cuesta desde $5 en Guayaquil (repartidor local) y desde $7 con Servientrega a otras ciudades. (Dato ficticio)";
-if(/creatina/i.test(q))a="Creatina Monohidrato 300g: $24 (por mayor $21 desde 5 unidades).";
-if(/proteína/i.test(q))a="Tenemos Whey Protein 2lb ($42), Isolate 2lb ($55) y Mass Gainer 5lb ($48).";
-S.bot.push({b:1,t:a});render()}
-function rec(){if(S.uses>=3){S.bot.push({b:1,t:"Llegaste al límite de recomendaciones de hoy. Vuelve mañana o escribe al dueño por WhatsApp."});return render()}
-S.q={n:0,a:[]};S.bot.push({b:1,t:Q[0]});S.recMode=true;render()
-setTimeout(()=>{const i=document.createElement("div");i.id="qa";i.innerHTML=`<input id="ans" placeholder="Tu respuesta"><button class="btn" onclick="ans()">Responder</button>`;v.appendChild(i)},0)}
-function ans(){const a=$("#ans").value||"-";S.bot.push({b:0,t:a});S.q.a.push(a);S.q.n++;
-if(S.q.n<Q.length){S.bot.push({b:1,t:Q[S.q.n]});render();const i=document.createElement("div");i.innerHTML=`<input id="ans" placeholder="Tu respuesta"><button class="btn" onclick="ans()">Responder</button>`;v.appendChild(i)}
-else{S.uses++;const g=(S.q.a[0]||"").toLowerCase();let r=g.includes("defin")?[2,3]:g.includes("rend")?[4,3]:[1,3,5];
-S.bot.push({b:1,ia:1,t:"Según lo que me contaste, te sugiero: "+r.map(i=>P.find(p=>p.id==i).n).join(", ")+". Son sugerencias generales, no consejo médico ni dosis."});render()}}
-function panel(){return `<h2>Pedidos</h2>`+S.orders.map(o=>`<div class="card"><b>#${o.id}</b> <span class="tag ${sc(o.st)}">${o.st}</span><div class="muted">${o.items} · $${o.tot}</div>
-<select onchange="setSt(${o.id},this.value)">${ST.map(s=>`<option ${s==o.st?"selected":""}>${s}</option>`).join("")}</select>
-<input placeholder="Código de guía" value="${o.g}" onchange="setG(${o.id},this.value)"></div>`).join("")}
-function setSt(id,s){const o=S.orders.find(o=>o.id==id);o.st=s;S.alerts.unshift({t:"Pedido #"+id+": "+s,r:s=="Pago rechazado"?1:0});render()}
-function setG(id,g){S.orders.find(o=>o.id==id).g=g}
-function alertas(){return `<h2>Alertas</h2>`+S.alerts.map(a=>`<div class="alert ${a.r?"red":""}">${a.r?"⚠️":"🔔"} ${a.t}</div>`).join("")}
+<h2>Pago por transferencia</h2><div class="card muted">Banco ficticio · Cuenta 000-000-000 · SUPPLEFIT<br><br>Sube tu comprobante: <input type="file"><br>El pago se verifica <b>automáticamente</b>; no tienes que esperar al dueño.
+<div class="note" style="margin-top:8px">Solo para la demo: resultado de la verificación automática<select onchange="S.demoPay=this.value"><option value="ok" ${S.demoPay=="ok"?"selected":""}>Comprobante válido</option><option value="bad" ${S.demoPay=="bad"?"selected":""}>Monto no coincide (se rechaza)</option></select></div></div><button class="btn" onclick="order(${tot+env})">Confirmar pedido</button>`}
+function order(t){const n=S.orders.length,id=1046+n-4,o={id,items:S.cart.length+" producto(s)",tot:t,s:0,g:"",mine:true,d:4,rej:false,ago:"ahora"};S.orders.unshift(o);S.feed.unshift("🆕 Pedido nuevo #"+id);S.cart=[];go("pedidos");
+setTimeout(()=>{if(S.demoPay=="bad"){o.rej=true;S.feed.unshift("❌ Pago rechazado (monto distinto) · #"+id+" · cliente ya avisado")}else{o.s=1;S.feed.unshift("✅ Pago verificado automáticamente · #"+id)}render()},1800)}
+function pedidos(){
+if(S.ver){const o=S.orders.find(x=>x.id==S.ver);return `<button class="chip" onclick="go('pedidos')">← Volver</button><h2>Pedido #${o.id}</h2><div class="card">${badge(o)} <span class="muted">${o.items} · $${o.tot}</span>${o.rej?`<div class="alert red" style="margin-top:8px">No pudimos verificar tu pago (el monto no coincide). Sube de nuevo tu comprobante. Te avisamos de inmediato.</div>`:tl(o)}</div><h3>📍 Dónde va tu pedido</h3>${o.s>=3&&!o.rej?sat([o],1):`<div class="card muted">El mapa se activa cuando tu pedido sale de la bodega.</div>`}`}
+const m=S.orders.filter(o=>o.mine);if(!m.length)return `<h2>Mis pedidos</h2><div class="card muted">Aún no tienes pedidos</div>`;
+return `<h2>Mis pedidos</h2>`+m.map(o=>`<div class="card" onclick="go('pedidos');S.ver=${o.id};render()"><b>Pedido #${o.id}</b> ${badge(o)}<div class="muted">${o.items} · $${o.tot} · ${o.ago}</div>${steps(o)}<div class="muted">Guía: ${o.g||"se asigna automáticamente"} · <b>Toca para ver el mapa</b></div></div>`).join("")}
+/* ---------- ASISTENTE (chat libre simulado) ---------- */
+const nrm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+function reply(raw){const t=nrm(raw);let a="",ia=false;
+const before=JSON.stringify(S.prof);const kg=(t.match(/(\d{2,3})\s*(kg|kilos?)/)||[])[1],bud=(t.match(/\$\s*(\d+)|(\d+)\s*(dolares|usd)/)||[])[1]||(t.match(/\$\s*(\d+)|(\d+)\s*(dolares|usd)/)||[])[2];
+if(/definir|bajar|grasa|seca|cortar|peso ideal|adelgaz/.test(t))S.prof.g="definir";
+else if(/masa|musculo|volumen|subir de peso|hipertrofia|engordar|ganar/.test(t))S.prof.g=/subir de peso|engordar|flaco|delgad/.test(t)?"volumen":"masa";
+else if(/energia|rendimiento|cansad|enfoque|pre ?entren/.test(t))S.prof.g="energia";
+if(kg)S.prof.kg=kg;if(bud)S.prof.b=bud;
+const upd=JSON.stringify(S.prof)!=before;const prod=P.find(p=>t.includes(p.k));
+if(/hola|buenas|buen dia|buenos/.test(t)&&t.length<25)a="¡Hola! 😊 ¿En qué te ayudo? Puedes preguntarme lo que quieras.";
+else if(/pedido|guia|rastre|donde (esta|va|viene)|ya (salio|llego)|cuando llega/.test(t)){const o=S.orders.find(o=>o.mine);a=o?`Tu pedido #${o.id} está en: <b>${o.rej?"pago rechazado, sube de nuevo el comprobante":STG[o.s]}</b>.${o.g?" Guía "+o.g+".":""} Mira el mapa en la pestaña Pedidos 📍`:"Aún no tienes pedidos. ¿Quieres que te ayude a elegir algo?"}
+else if(/envio|enviar|domicilio|delivery|despach/.test(t)&&/cuest|costo|precio|valor|cuanto/.test(t))a="El envío cuesta desde $5 en Guayaquil (repartidor local) y desde $7 con Servientrega a otras ciudades. (Dato ficticio)";
+else if(/demora|tarda|cuanto.*(llega|entreg)|tiempo de entrega|dias/.test(t))a="En Guayaquil entregamos en 24 h; a otras ciudades por Servientrega en 2 a 3 días. (Dato ficticio)";
+else if(/pago|pagar|transfer|cuenta|tarjeta|efectivo/.test(t))a="Pagas por transferencia y subes tu comprobante en el carrito; lo verificamos al instante, sin esperar a nadie.";
+else if(/mayor|distribui|gimnasio|volumen de compra|descuento|oferta/.test(t))a="Tenemos precio por mayor desde 5 unidades por producto (ej.: Whey $38 en lugar de $42). Para pedidos grandes de gimnasios o distribuidoras, escríbeme las cantidades y te armo el total.";
+else if(prod&&!/recomien/.test(t))a=`${prod.n}: <b>$${prod.p}</b> (por mayor $${prod.m} desde 5 u.). ${prod.d}`;
+else if(/recomien|que (me|puedo)|conviene|rutina|entreno|objetivo|ayud.*elegir|suplemento|proteina|creatina/.test(t)||upd){
+if(!S.prof.g)a="¡Claro! Cuéntame tu objetivo con tus palabras: ¿quieres ganar músculo, definir, o más energía para entrenar? Si me dices también tu peso y cuántos días entrenas, afino mejor.";
+else if(S.uses>=5)a="Llegaste al límite de recomendaciones de hoy. Vuelve mañana o te conecto con el equipo.";
+else{S.uses++;ia=true;let r=P.filter(p=>p.g==S.prof.g).slice(0,2);if(S.prof.g=="masa"||S.prof.g=="volumen")r=P.filter(p=>["masa","volumen"].includes(p.g)).slice(0,3);if(S.prof.b)r=r.filter(p=>p.p<=Number(S.prof.b)||true).slice(0,2);
+a=`Para tu objetivo (<b>${{masa:"ganar masa muscular",volumen:"subir de peso",definir:"definir",energia:"más energía"}[S.prof.g]}</b>${S.prof.kg?", "+S.prof.kg+" kg":""}${S.prof.b?", presupuesto $"+S.prof.b:""}) te sugiero: ${r.map(p=>`<b>${p.n}</b> ($${p.p})`).join(", ")}. ${S.prof.kg?"":"Si me dices tu peso y cuántos días entrenas, ajusto la sugerencia. "}Son sugerencias generales, no consejo médico ni dosis.`}}
+else{a="Aún no tengo esa información 🤔. Ya le avisé al equipo y te responderán aquí mismo.";S.pend.unshift({q:raw,min:0,by:"Tú"});S.feed.unshift("❓ Pregunta que el bot no supo responder")}
+S.bot.push({b:0,t:raw.replace(/</g,"&lt;")});S.bot.push({b:1,t:a,ia});render()}
+function bot(){return `<h2>Asistente</h2><div id="chat">${S.bot.map(m=>`<div class="bubble ${m.b?"bot":"me"}">${m.t}${m.ia?'<br><span class="ia">✨ Generado por IA</span>':""}</div>`).join("")}</div>
+<form class="send" onsubmit="event.preventDefault();const i=document.getElementById('q');if(i.value.trim()){reply(i.value.trim())}"><input id="q" placeholder="Escribe lo que quieras preguntar…" autocomplete="off"><button class="btn" type="submit">Enviar</button></form>
+<div class="muted" style="margin-top:6px">Prueba: “quiero bajar de grasa, peso 80 kg”, “¿dónde va mi pedido?”, “precio de la creatina”. Prototipo: la respuesta se simula con reglas; recomendaciones de hoy: ${S.uses}/5.</div>`}
+/* ---------- DUEÑO (automático: solo supervisa) ---------- */
+function flujo(){const c=i=>S.orders.filter(o=>!o.rej&&o.s==i).length,rej=S.orders.filter(o=>o.rej).length;
+return `<h2>Flujo de hoy</h2><div class="kpis"><div class="kpi"><b>${S.orders.length}</b><span>pedidos activos</span></div><div class="kpi"><b>98%</b><span>procesados sin tu ayuda</span></div><div class="kpi"><b>3 s</b><span>respuesta media del bot</span></div><div class="kpi"><b>${rej+S.pend.length}</b><span>cosas que revisar</span></div></div>
+<h3>Embudo automático</h3><div class="card">${STG.map((x,i)=>`<div class="row" style="margin:3px 0"><span class="grow">${x}</span><b>${c(i)}</b></div>`).join("")}<div class="row"><span class="grow" style="color:var(--red-d)">Pago rechazado</span><b>${rej}</b></div></div>
+<button class="btn alt" onclick="tick()">⏩ Demo: simular el paso del tiempo</button><div class="muted">Solo para la demo. En la app real los estados avanzan solos.</div>
+<h3>Últimos eventos (automáticos)</h3>${S.feed.slice(0,6).map(f=>`<div class="alert ${/❌|❓/.test(f)?"red":""}">${f}</div>`).join("")}`}
+function tick(){S.orders.forEach(o=>{if(!o.rej&&o.s<5){o.s++;if(o.s==3){o.g="SERV-"+(880000+o.id);S.feed.unshift("🚚 Guía "+o.g+" asignada y cliente avisado · #"+o.id)}else if(o.s==5)S.feed.unshift("📦 Entregado · #"+o.id+" · se pidió reseña al cliente");else S.feed.unshift("➡️ "+STG[o.s]+" · #"+o.id)}});render()}
+function mapa(){return `<h2>Pedidos en el mapa</h2>${sat(S.orders)}<div class="legend"><span><i style="background:#f0d98a"></i>Preparando</span><span><i style="background:#8fb4ee"></i>En ruta</span><span><i style="background:#7fbf86"></i>Entregado</span><span><i style="background:#d0605a"></i>Pago rechazado</span></div>`}
+function atencion(){const rej=S.orders.filter(o=>o.rej);
+return `<h2>Requiere tu atención</h2><div class="muted" style="margin-bottom:8px">Solo lo que el sistema no puede resolver solo.</div>
+<h3>Pagos rechazados</h3>${rej.length?rej.map(o=>`<div class="card"><b>#${o.id}</b> · ${o.items} · $${o.tot}<div class="muted">El cliente ya fue avisado y puede subir otro comprobante. No tienes que hacer nada salvo que escriba.</div></div>`).join(""):`<div class="card muted">Ninguno 🎉</div>`}
+<h3>Preguntas que el bot no supo responder</h3>${S.pend.length?S.pend.map((p,i)=>`<div class="card"><div class="alert ${p.min>30?"red":""}" style="margin:0 0 6px">“${p.q}”</div><div class="muted">${p.by} · ${p.min>30?"⚠️ sin respuesta hace "+p.min+" min (meta: menos de 30)":"hace "+p.min+" min"}</div><button class="btn sm alt" style="margin-top:6px" onclick="S.pend.splice(${i},1);render()">Marcar como respondida</button></div>`).join(""):`<div class="card muted">Nada pendiente 🎉</div>`}`}
+function seguimiento(){return `<h2>Seguimiento de pedidos</h2><div class="muted" style="margin-bottom:8px">Solo lectura: todo se actualiza solo.</div>`+S.orders.map(o=>`<div class="card"><b>#${o.id}</b> ${badge(o)}<div class="muted">${o.items} · $${o.tot} · ${o.ago}${o.g?" · guía "+o.g:""}</div>${steps(o)}</div>`).join("")}
+function render(){
+$("#mode").textContent="Vista: "+(S.admin?"Dueño":"Cliente");
+const T=S.admin?[["flujo","📊","Flujo"],["mapa","🛰️","Mapa"],["atencion","⚠️","Atención"],["seguimiento","📦","Pedidos"]]:[["catalogo","🛍️","Catálogo"],["carrito","🛒","Carrito"],["pedidos","📦","Pedidos"],["bot","🤖","Asistente"]];
+$("#nav").innerHTML=T.map(t=>`<button class="${S.tab==t[0]?"on":""}" onclick="go('${t[0]}')"><span class="ic">${t[1]}</span>${t[2]}${t[0]=="carrito"&&S.cart.length?" ("+S.cart.length+")":""}</button>`).join("");
+const f={catalogo,carrito,pedidos,bot,flujo,mapa,atencion,seguimiento}[S.tab];
+v.innerHTML=`<div class="note">BOCETO con datos ficticios · ${{catalogo:"HU-01/02",carrito:"HU-03/04",pedidos:"HU-05/10/13",bot:"HU-07/08",flujo:"HU-09/16",mapa:"HU-09",atencion:"HU-11/16",seguimiento:"HU-09/10"}[S.tab]}</div>`+f();
+if(S.tab=="bot"){const c=document.getElementById("chat");window.scrollTo(0,document.body.scrollHeight);document.getElementById("q").focus({preventScroll:true})}}
 render();
 </script></body></html>
