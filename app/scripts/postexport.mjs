@@ -6,7 +6,10 @@ import { join } from "node:path";
 const DIST = new URL("../dist", import.meta.url).pathname;
 // Carpeta donde vivirá la app en el hosting (ej.: /mobile-app-builder en GitHub Pages).
 const BASE = (JSON.parse(readFileSync(new URL("../app.json", import.meta.url), "utf8")).expo.experiments?.baseUrl ?? "").replace(/\/$/, "");
+// La página no se desplaza entera (en iPhone, con viewport-fit=cover, eso empujaba el encabezado bajo el reloj): solo se desplaza el contenido de cada pantalla.
+const CSS = "<style>html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#171414}#root{position:absolute;inset:0}</style>";
 const TAGS = [
+  CSS,
   '<meta name="theme-color" content="#171414"/>',
   '<meta name="description" content="SUPPLEFIT: suplementos deportivos, pedidos con seguimiento y asistente."/>',
   `<link rel="manifest" href="${BASE}/manifest.json"/>`,

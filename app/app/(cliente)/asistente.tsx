@@ -15,7 +15,7 @@ const EXAMPLES = ["¿Qué me recomiendas para ganar masa muscular?", "¿Cuál no
 const WELCOME: Msg = { id: 0, from: "bot", text: "¡Hola! Soy el asistente de SUPPLEFIT. Escríbeme lo que quieras: recomendaciones, precios, cómo tomar un producto, envíos o el estado de tu pedido." };
 
 export default function Asistente() {
-  const barSpace = useBarSpace();
+  const barSpace = useBarSpace(-4);
   const { orders } = useOrders();
   const { addQuestion, questions } = useQuestions();
   const { products } = useProducts();
@@ -81,7 +81,7 @@ export default function Asistente() {
           </View>
         )}
       </ScrollView>
-      <View style={[styles.bar, { paddingBottom: barSpace - 4 }]}>
+      <View style={[styles.bar, { paddingBottom: barSpace }]}>
         {left <= 0 ? (
           <Text style={styles.limit} testID="limit">Llegaste al límite de mensajes de la demo ({MAX_USER_MESSAGES}). Sal de la demo para empezar de nuevo.</Text>
         ) : (

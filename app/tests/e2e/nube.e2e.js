@@ -40,6 +40,14 @@ async function buy(p, { ship = 'servientrega', outcome = 'valido' } = {}) {
     await p.mouse.move(200, 400); await p.mouse.wheel(0, 5000); await p.waitForTimeout(500);
     const last = await p.locator('[data-testid^=product-]').last().boundingBox();
     T(last.y + last.height <= r.y, 'diseño: el último producto no queda tapado por la barra'); await ctx.close(); }
+  // Zonas seguras del iPhone simuladas (notch 59 px arriba, barra de inicio 34 px abajo)
+  { const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); const p = await ctx.newPage(); await install(p);
+    const cdp = await ctx.newCDPSession(p); await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 59, bottom: 34, left: 0, right: 0 } });
+    await p.goto(U); await p.waitForTimeout(500); await p.getByTestId('demo-dueno').click(); await p.waitForTimeout(1200);
+    const logo = await p.getByText('SUPPLE', { exact: false }).first().boundingBox(); const bar = await p.getByTestId('tab-bar').boundingBox();
+    T(logo.y >= 59, 'zona segura: el logo queda debajo del reloj/notch (y=' + Math.round(logo.y) + ')');
+    T(bar.y + bar.height <= 844 - 34, 'zona segura: la barra queda encima de la barra de inicio (borde inferior=' + Math.round(bar.y + bar.height) + ')');
+    T(await p.evaluate(() => document.documentElement.scrollHeight <= innerHeight), 'la página completa no se desplaza (solo el contenido)'); await ctx.close(); }
   // 2) CLIENTE con cuenta real
   const ctxA = await b.newContext({ viewport: { width: 430, height: 900 } }); const pa = await ctxA.newPage(); const fake = await install(pa); const errsA = []; pa.on('pageerror', e => errsA.push(e.message));
   await login(pa, 'cli@x.com');

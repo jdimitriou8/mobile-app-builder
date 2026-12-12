@@ -32,4 +32,5 @@
 - Sexta prueba real (SUPPLEFIT en iPhone instalado como PWA): el contenido quedaba pegado al reloj y a los bordes. Causa: Expo exporta el viewport sin `viewport-fit=cover`, así que el iPhone no informa las zonas seguras y `env(safe-area-inset-*)` vale 0.
 - Cambio: la Etapa 6 (PWA) debe agregar `viewport-fit=cover` y `apple-mobile-web-app-status-bar-style=black-translucent`, usar márgenes laterales ≥18 px y una barra inferior flotante (posición absoluta) con espacio reservado al final de cada pantalla. Probar el diseño en un iPhone real o emulado ANTES de dar por cerrada la distribución.
 - Aprendizaje: una prueba en navegador de escritorio no revela problemas de zonas seguras; hay que avisar al usuario que lo verifique en su celular.
+- Corrección v1.6 (mismo día): en iPhone real la librería de zonas seguras devolvió 0 en web. Regla: en web, pedir las zonas seguras con CSS `env(safe-area-inset-*)` (calc) y fijar `html/body` para que no se desplace la página entera; probar con `Emulation.setSafeAreaInsetsOverride` de Chrome para simular el notch.
 

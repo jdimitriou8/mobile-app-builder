@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { safe } from "../lib/layout";
 import { colors, fonts, MIN_TOUCH } from "../lib/theme";
 
 type Props = { actionLabel?: string; onAction?: () => void; secondLabel?: string; onSecond?: () => void };
@@ -7,7 +8,7 @@ type Props = { actionLabel?: string; onAction?: () => void; secondLabel?: string
 export function AppHeader({ actionLabel, onAction, secondLabel, onSecond }: Props) {
   const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.bar, { paddingTop: 14 + insets.top }]}>
+    <View style={[styles.bar, { paddingTop: safe(14, "top", insets.top) }]}>
       <Text style={styles.logo} accessibilityRole="header">
         SUPPLE<Text style={{ color: "#d0605a" }}>FIT</Text>
       </Text>

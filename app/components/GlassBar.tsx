@@ -1,7 +1,7 @@
 import { ReactNode } from "react";
 import { Platform, StyleSheet, View, ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { BAR_GAP, BAR_HEIGHT, BAR_SIDE } from "../lib/layout";
+import { BAR_GAP, BAR_HEIGHT, BAR_SIDE, safe } from "../lib/layout";
 
 // Contenedor de la barra flotante estilo iPhone: píldora de vidrio translúcido, separada de los bordes.
 // En web usa backdrop-filter (desenfoque); si el navegador no lo soporta queda un fondo casi opaco, también legible.
@@ -9,7 +9,7 @@ export function GlassBar({ children, testID }: { children: ReactNode; testID?: s
   const insets = useSafeAreaInsets();
   const glass = (Platform.OS === "web" ? { backdropFilter: "blur(18px) saturate(170%)", WebkitBackdropFilter: "blur(18px) saturate(170%)" } : {}) as ViewStyle;
   return (
-    <View pointerEvents="box-none" style={[styles.wrap, { bottom: BAR_GAP + insets.bottom }]}>
+    <View pointerEvents="box-none" style={[styles.wrap, { bottom: safe(BAR_GAP, "bottom", insets.bottom) }]}>
       <View testID={testID} style={[styles.glass, glass]}>
         {children}
       </View>
