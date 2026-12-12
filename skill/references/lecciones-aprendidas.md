@@ -9,3 +9,8 @@
 8. **Verifica los datos que da el usuario** (por ejemplo, un URL de Supabase que terminaba en `.com` en vez de `.co`) y avísale de la corrección.
 9. **El escáner de secretos marca palabras sensibles** (como el nombre de la clave de administrador de Supabase) aunque estén en comentarios: redacta "clave de administrador".
 10. **Cuando el usuario da feedback tras probar, anota en la bitácora el error del agente** aunque sea pequeño (colores, textos, flujos mal pensados).
+11. **Nunca tragues errores** (`.catch(() => {})`): todo botón que llama a la nube debe mostrar el mensaje real del servidor. Así el usuario (y tú) ven qué falló.
+12. **Si el cliente debe ver algo que escribe el dueño** (respuestas, avisos), diseña desde el inicio la lectura por RLS "solo lo mío" y pruébala con dos clientes distintos.
+13. **Barra inferior permanente:** las pantallas que se abren sobre las pestañas pierden la barra. Dibuja una barra por rol en el layout raíz y reserva espacio al final de cada pantalla.
+14. **PWA en iPhone:** Expo exporta el viewport sin `viewport-fit=cover`; agrégalo, usa `apple-mobile-web-app-status-bar-style=black-translucent`, fija `html/body` (que no se desplace la página entera) y pide las zonas seguras con CSS `env(safe-area-inset-*)` en web (la librería de áreas seguras puede devolver 0). Márgenes laterales ≥18 px y barra flotante tipo vidrio (blur) separada de los bordes.
+15. **Un navegador de escritorio no muestra el notch:** simula las zonas seguras con `Emulation.setSafeAreaInsetsOverride` (Chrome/Playwright) y pide al usuario una captura de su iPhone real antes de cerrar el diseño.

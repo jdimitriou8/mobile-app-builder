@@ -33,4 +33,4 @@
 - Cambio: la Etapa 6 (PWA) debe agregar `viewport-fit=cover` y `apple-mobile-web-app-status-bar-style=black-translucent`, usar márgenes laterales ≥18 px y una barra inferior flotante (posición absoluta) con espacio reservado al final de cada pantalla. Probar el diseño en un iPhone real o emulado ANTES de dar por cerrada la distribución.
 - Aprendizaje: una prueba en navegador de escritorio no revela problemas de zonas seguras; hay que avisar al usuario que lo verifique en su celular.
 - Corrección v1.6 (mismo día): en iPhone real la librería de zonas seguras devolvió 0 en web. Regla: en web, pedir las zonas seguras con CSS `env(safe-area-inset-*)` (calc) y fijar `html/body` para que no se desplace la página entera; probar con `Emulation.setSafeAreaInsetsOverride` de Chrome para simular el notch.
-
+- v1.6 (revisión del zip): `references/lecciones-aprendidas.md` ahora tiene 15 lecciones (11–15: errores visibles, lectura por RLS, barra permanente, PWA en iPhone, notch simulado) y el checklist de distribución PWA incluye los pasos de iPhone. `dist/mobile-app-builder.zip` regenerado.
