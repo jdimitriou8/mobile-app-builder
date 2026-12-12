@@ -5,6 +5,7 @@ import { DemoBar } from "../../components/DemoBar";
 import { BottomBar } from "../../components/BottomBar";
 import { useCart } from "../../lib/cart";
 import { useOrders } from "../../lib/orders";
+import { useQuestions } from "../../lib/questions";
 import { useSession } from "../../lib/session";
 import { colors } from "../../lib/theme";
 
@@ -12,10 +13,12 @@ export default function ClienteLayout() {
   const { session, loading, signOut } = useSession();
   const { count, clear } = useCart();
   const { reset } = useOrders();
+  const { resetQuestions } = useQuestions();
   // Al salir se borra todo lo de la demo: carrito y pedidos.
   const exitDemo = async () => {
     clear();
     reset();
+    resetQuestions();
     await signOut();
   };
   if (loading) return null;

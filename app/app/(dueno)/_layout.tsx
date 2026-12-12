@@ -5,16 +5,20 @@ import { BottomBar } from "../../components/BottomBar";
 import { DemoBar } from "../../components/DemoBar";
 import { useCart } from "../../lib/cart";
 import { useOrders } from "../../lib/orders";
+import { useQuestions } from "../../lib/questions";
 import { useSession } from "../../lib/session";
 import { colors } from "../../lib/theme";
 
 export default function DuenoLayout() {
   const { session, loading, signOut } = useSession();
   const { clear } = useCart();
-  const { reset } = useOrders();
+  const { reset, orders } = useOrders();
+  const { resetQuestions, questions } = useQuestions();
+  const pending = questions.filter((q) => q.status === "pendiente").length + orders.filter((o) => o.payment === "rechazado").length;
   const exitDemo = async () => {
     clear();
     reset();
+    resetQuestions();
     await signOut();
   };
   if (loading) return null;
@@ -28,7 +32,7 @@ export default function DuenoLayout() {
         <Tabs.Screen name="flujo" options={{ title: "Flujo" }} />
         <Tabs.Screen name="mapa" options={{ title: "Mapa" }} />
         <Tabs.Screen name="seguimiento" options={{ title: "Pedidos" }} />
-        <Tabs.Screen name="atencion" options={{ title: "Atención" }} />
+        <Tabs.Screen name="atencion" options={{ title: pending > 0 ? `Atención (${pending})` : "Atención" }} />
       </Tabs>
     </View>
   );

@@ -1,10 +1,103 @@
-import { ScrollView } from "react-native";
-import { Notice } from "../../components/Notice";
+import { router } from "expo-router";
+import { useEffect, useRef, useState } from "react";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, ScrollViewInstance, StyleSheet, Text, TextInput, View } from "react-native";
+import { Button } from "../../components/Button";
+import { MAX_USER_MESSAGES, reply } from "../../lib/assistant";
+import { customerPhone } from "../../lib/contact";
+import { filterOrders, orderStatusLabel, useOrders } from "../../lib/orders";
+import { getProducts, Product } from "../../lib/products";
+import { useQuestions } from "../../lib/questions";
+import { colors, fonts, MIN_TOUCH } from "../../lib/theme";
+
+type Msg = { id: number; from: "yo" | "bot"; text: string; productIds?: string[] };
+const EXAMPLES = ["¿Qué me recomiendas para ganar masa muscular?", "¿Cuál no tiene lactosa?", "¿Cuánto tarda el envío?"];
+const WELCOME: Msg = { id: 0, from: "bot", text: "¡Hola! Soy el asistente de SUPPLEFIT. Escríbeme lo que quieras: recomendaciones, precios, cómo tomar un producto, envíos o el estado de tu pedido." };
 
 export default function Asistente() {
+  const { orders } = useOrders();
+  const { addQuestion } = useQuestions();
+  const [products, setProducts] = useState<Product[]>([]);
+  const [msgs, setMsgs] = useState<Msg[]>([WELCOME]);
+  const [text, setText] = useState("");
+  const [typing, setTyping] = useState(false);
+  const scroll = useRef<ScrollViewInstance>(null);
+  const used = msgs.filter((m) => m.from === "yo").length;
+  const left = MAX_USER_MESSAGES - used;
+
+  useEffect(() => { getProducts().then(setProducts).catch(() => {}); }, []);
+  useEffect(() => { scroll.current?.scrollToEnd({ animated: true }); }, [msgs, typing]);
+
+  const send = (raw: string) => {
+    const q = raw.trim();
+    if (!q || typing || left <= 0) return;
+    setText("");
+    setMsgs((m) => [...m, { id: m.length, from: "yo", text: q }]);
+    setTyping(true);
+    setTimeout(() => {
+      const mine = filterOrders(orders.filter((o) => o.mine), "todos")[0];
+      const r = reply(q, products, mine ? { id: mine.id, status: orderStatusLabel(mine) } : null);
+      if (r.handoff && r.reason) addQuestion({ text: q, customer: "Cliente de prueba", phone: customerPhone(1), reason: r.reason });
+      setMsgs((m) => [...m, { id: m.length, from: "bot", text: r.text, productIds: r.productIds }]);
+      setTyping(false);
+    }, 600);
+  };
+
   return (
-    <ScrollView contentContainerStyle={{ padding: 14 }}>
-      <Notice emoji="🤖" title="Asistente: próximamente" text="Aquí podrás conversar y pedir recomendaciones. Llega en un próximo incremento." />
-    </ScrollView>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <View style={styles.top}>
+        <Text style={styles.ai} testID="ai-label">🤖 Generado por IA (simulado) · puede equivocarse</Text>
+      </View>
+      <ScrollView ref={scroll} contentContainerStyle={{ padding: 14, paddingBottom: 10 }} testID="chat">
+        {msgs.map((m) => (
+          <View key={m.id} style={[styles.bubble, m.from === "yo" ? styles.me : styles.bot]} testID={m.from === "yo" ? "msg-me" : "msg-bot"}>
+            <Text style={[styles.msg, m.from === "yo" && { color: "#fff" }]}>{m.text}</Text>
+            {m.productIds?.map((id) => {
+              const p = products.find((x) => x.id === id);
+              return p ? (
+                <Pressable key={id} testID={`prod-${id}`} accessibilityRole="button" onPress={() => router.push({ pathname: "/producto", params: { id } })} style={({ pressed }) => [styles.prod, pressed && { transform: [{ translateY: 2 }] }]}>
+                  <Text style={styles.prodText}>{p.emoji} Ver {p.name} ›</Text>
+                </Pressable>
+              ) : null;
+            })}
+          </View>
+        ))}
+        {typing && <View style={[styles.bubble, styles.bot]} testID="typing"><Text style={styles.msg}>Escribiendo…</Text></View>}
+        {used === 0 && (
+          <View style={{ gap: 8, marginTop: 6 }}>
+            <Text style={styles.hint}>Por ejemplo:</Text>
+            {EXAMPLES.map((e) => <Button key={e} label={e} variant="light" onPress={() => send(e)} />)}
+          </View>
+        )}
+      </ScrollView>
+      <View style={styles.bar}>
+        {left <= 0 ? (
+          <Text style={styles.limit} testID="limit">Llegaste al límite de mensajes de la demo ({MAX_USER_MESSAGES}). Sal de la demo para empezar de nuevo.</Text>
+        ) : (
+          <>
+            <Text style={styles.left} testID="left">Te quedan {left} mensajes en esta demo</Text>
+            <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
+              <TextInput testID="chat-input" value={text} onChangeText={setText} onSubmitEditing={() => send(text)} placeholder="Escribe tu pregunta…" placeholderTextColor="#8a8378" style={styles.input} maxLength={300} returnKeyType="send" accessibilityLabel="Escribe tu pregunta al asistente" />
+              <Button testID="chat-send" label="Enviar" onPress={() => send(text)} style={{ minWidth: 80 }} />
+            </View>
+          </>
+        )}
+      </View>
+    </KeyboardAvoidingView>
   );
 }
+
+const styles = StyleSheet.create({
+  top: { backgroundColor: "#efe5c9", paddingHorizontal: 14, paddingVertical: 6 },
+  ai: { fontFamily: fonts.bodyMedium, fontSize: 12, color: "#4a3f1c" },
+  bubble: { maxWidth: "88%", borderRadius: 16, padding: 10, marginBottom: 8 },
+  bot: { alignSelf: "flex-start", backgroundColor: "#fff", borderWidth: 1, borderColor: colors.line },
+  me: { alignSelf: "flex-end", backgroundColor: colors.red },
+  msg: { fontFamily: fonts.body, fontSize: 14, color: colors.ink },
+  prod: { minHeight: MIN_TOUCH, justifyContent: "center", marginTop: 8, paddingHorizontal: 12, borderRadius: 12, backgroundColor: colors.bone, borderWidth: 1, borderColor: colors.line, borderBottomWidth: 4, borderBottomColor: colors.lineDark },
+  prodText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.ink },
+  hint: { fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.muted },
+  bar: { padding: 10, backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.line },
+  left: { fontFamily: fonts.body, fontSize: 11, color: colors.muted, marginBottom: 6 },
+  limit: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.redDark },
+  input: { flex: 1, minHeight: MIN_TOUCH, borderWidth: 1, borderColor: colors.lineDark, borderRadius: 12, paddingHorizontal: 12, backgroundColor: "#fff", fontFamily: fonts.body, fontSize: 14, color: colors.ink },
+});
