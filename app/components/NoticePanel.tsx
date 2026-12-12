@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from "react-native";
-import { SHOP_PHONE, customerPhone } from "../lib/contact";
+import { SERVIENTREGA_PHONE, SHOP_PHONE, customerPhone } from "../lib/contact";
 import { formatDateTime } from "../lib/format";
 import { CHANNEL_LABEL, Channel, Order, useOrders } from "../lib/orders";
 import { colors, fonts } from "../lib/theme";
@@ -8,13 +8,17 @@ import { Button } from "./Button";
 // Avisos y contacto de un pedido. Todo SIMULADO: no se envía nada real y los números son de ejemplo.
 export function NoticePanel({ order, owner }: { order: Order; owner: boolean }) {
   const { notifyCustomer } = useOrders();
-  const notices = order.notices ?? [];
+  // Los avisos de pago rechazado solo se muestran mientras el pago siga rechazado.
+  const notices = order.payment === "rechazado" ? order.notices ?? [] : [];
+  const shipping = order.payment === "verificado"; // en curso o entregado: ya hay envío
   const send = (c: Channel) => notifyCustomer(order.id, c);
   return (
     <View style={styles.box} testID="notice-panel">
-      <Text style={styles.h}>{owner ? "Contacto del cliente" : "Contacto de la tienda"}</Text>
-      <Text style={styles.phone} testID="contact-phone">📞 {owner ? `${order.customer}: ${customerPhone(order.id)}` : `SUPPLEFIT: ${SHOP_PHONE}`}</Text>
-      <Text style={styles.small}>Número de ejemplo (prototipo).</Text>
+      <Text style={styles.h}>Contactos</Text>
+      <Text style={styles.phone} testID="contact-phone">📞 {owner ? `Cliente (${order.customer}): ${customerPhone(order.id)}` : `SUPPLEFIT: ${SHOP_PHONE}`}</Text>
+      {owner && <Text style={styles.phone} testID="contact-owner">📞 Dueño (tú): {SHOP_PHONE}</Text>}
+      {shipping && <Text style={styles.phone} testID="contact-servientrega">🚚 Servientrega (envíos): {SERVIENTREGA_PHONE}{order.guide ? ` · guía ${order.guide}` : ""}</Text>}
+      <Text style={styles.small}>Números de ejemplo (prototipo).</Text>
 
       {notices.length > 0 && (
         <View style={{ marginTop: 10 }}>
