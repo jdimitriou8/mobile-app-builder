@@ -8,6 +8,7 @@ type SessionState = {
   session: Session | null;
   loading: boolean;
   startDemo: (role: Role) => Promise<void>;
+  switchRole: (role: Role) => Promise<void>;
   signOut: () => Promise<void>;
 };
 
@@ -34,12 +35,19 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     await AsyncStorage.setItem(KEY, JSON.stringify(s)).catch(() => {});
   }, []);
 
+  // Cambia entre cliente y dueño sin borrar los datos de la demo.
+  const switchRole = useCallback(async (role: Role) => {
+    const s: Session = { role, demo: true };
+    setSession(s);
+    await AsyncStorage.setItem(KEY, JSON.stringify(s)).catch(() => {});
+  }, []);
+
   const signOut = useCallback(async () => {
     setSession(null);
     await AsyncStorage.removeItem(KEY).catch(() => {});
   }, []);
 
-  return <Ctx.Provider value={{ session, loading, startDemo, signOut }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ session, loading, startDemo, switchRole, signOut }}>{children}</Ctx.Provider>;
 }
 
 export function useSession(): SessionState {

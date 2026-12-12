@@ -2,13 +2,15 @@ import { Link, Redirect, router } from "expo-router";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { AppHeader } from "../components/AppHeader";
 import { Button } from "../components/Button";
+import { useOrders } from "../lib/orders";
 import { useSession } from "../lib/session";
 import { colors, fonts } from "../lib/theme";
 
 export default function Welcome() {
   const { session, loading, startDemo } = useSession();
+  const { seedShop } = useOrders();
 
-  if (!loading && session) return <Redirect href="/catalogo" />;
+  if (!loading && session) return <Redirect href={session.role === "dueno" ? "/flujo" : "/catalogo"} />;
 
   return (
     <View style={{ flex: 1 }}>
@@ -20,6 +22,9 @@ export default function Welcome() {
 
         <Button testID="demo-cliente" label="Probar como cliente" onPress={async () => { await startDemo("cliente"); router.replace("/catalogo"); }} style={{ alignSelf: "stretch", marginTop: 22 }} />
         <Text style={styles.small}>Entras al instante, sin registro ni correo. Los datos son de ejemplo.</Text>
+
+        <Button testID="demo-dueno" label="Probar como dueño" variant="light" onPress={async () => { seedShop(); await startDemo("dueno"); router.replace("/flujo"); }} style={{ alignSelf: "stretch", marginTop: 16 }} />
+        <Text style={styles.small}>Mira cómo ve el negocio el dueño: flujo de pedidos, mapa y avisos.</Text>
 
         <Link href="/privacidad" style={styles.link} accessibilityRole="link">
           Política de privacidad

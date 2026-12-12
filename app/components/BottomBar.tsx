@@ -11,7 +11,7 @@ type BarProps = {
   navigateToTab: (routeKey: string) => void;
 };
 
-const ICONS: Record<string, string> = { catalogo: "🛍️", carrito: "🛒", pedidos: "📦", asistente: "🤖" };
+const ICONS: Record<string, string> = { catalogo: "🛍️", carrito: "🛒", pedidos: "📦", asistente: "🤖", flujo: "📊", mapa: "🛰️", atencion: "🔔", seguimiento: "📋" };
 
 function Tab({ label, icon, focused, onPress }: { label: string; icon: string; focused: boolean; onPress: () => void }) {
   const scale = useRef(new Animated.Value(1)).current;

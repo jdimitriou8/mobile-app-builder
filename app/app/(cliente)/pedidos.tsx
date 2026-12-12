@@ -16,7 +16,8 @@ const FILTERS: { key: OrderFilter; label: string; empty: string }[] = [
 ];
 
 export default function Pedidos() {
-  const { orders, addSampleHistory } = useOrders();
+  const { orders: all, addSampleHistory } = useOrders();
+  const orders = all.filter((o) => o.mine);
   // El historial de ejemplo solo se ofrece al abrir /pedidos?demo=1 (para el dueño del proyecto, no para quien prueba).
   const { demo } = useLocalSearchParams<{ demo?: string }>();
   const [filter, setFilter] = useState<OrderFilter>("en_curso");

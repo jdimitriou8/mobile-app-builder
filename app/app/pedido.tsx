@@ -1,3 +1,5 @@
+import { OrderTimeline } from "../components/OrderTimeline";
+import { SatelliteMap } from "../components/SatelliteMap";
 import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
@@ -7,14 +9,17 @@ import { Button } from "../components/Button";
 import { Chip } from "../components/Chip";
 import { Notice } from "../components/Notice";
 import { formatDateTime } from "../lib/format";
+import { stageIndex } from "../lib/tracking";
 import { DemoOutcome, orderStatusLabel, useOrders } from "../lib/orders";
 import { useSession } from "../lib/session";
 import { colors, fonts } from "../lib/theme";
 
+const stageIdx = (o: { events: Parameters<typeof stageIndex>[0] }) => stageIndex(o.events);
+
 export default function Pedido() {
   const { session, loading } = useSession();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { orders, retryPayment } = useOrders();
+  const { orders, retryPayment, now } = useOrders();
   const [receipt, setReceipt] = useState(false);
   const [outcome, setOutcome] = useState<DemoOutcome>("valido");
   const [error, setError] = useState("");
@@ -26,21 +31,33 @@ export default function Pedido() {
     <View style={{ flex: 1 }}>
       <AppHeader />
       <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: 30 }}>
-        <BackBar label="← Mis pedidos" fallback="/pedidos" />
+        <BackBar label={session.role === "dueno" ? "← Seguimiento" : "← Mis pedidos"} fallback={session.role === "dueno" ? "/seguimiento" : "/pedidos"} />
         {!order ? (
-          <Notice emoji="🔎" title="No encontramos este pedido" actionLabel="Ir a mis pedidos" onAction={() => router.dismissTo("/pedidos")} />
+          <Notice emoji="🔎" title="No encontramos este pedido" actionLabel="Ir a mis pedidos" onAction={() => router.dismissTo(session.role === "dueno" ? "/seguimiento" : "/pedidos")} />
         ) : (
           <>
-            <Text style={styles.h1} accessibilityRole="header" testID="order-title">Pedido #{order.id}</Text>
+            <Text style={styles.h1} accessibilityRole="header" testID="order-title">Pedido #{order.id}{!order.mine ? ` · ${order.customer}` : ""}</Text>
             <View style={[styles.status, order.payment === "verificado" && styles.ok, order.payment === "rechazado" && styles.bad]} accessibilityRole="alert">
               <Text style={styles.statusText} testID="order-status">{orderStatusLabel(order)}</Text>
               <Text style={styles.small}>Pedido hecho el {formatDateTime(order.createdAt)}</Text>
               {order.deliveredAt && order.payment !== "rechazado" && <Text style={styles.small}>Entregado el {formatDateTime(order.deliveredAt)}.</Text>}
               {order.payment === "pendiente" && <Text style={styles.small}>Estamos revisando tu comprobante automáticamente.</Text>}
-              {order.payment === "verificado" && !order.deliveredAt && <Text style={styles.small}>Tu pedido está confirmado. Pronto verás aquí su seguimiento.</Text>}
+              {order.payment === "verificado" && !order.deliveredAt && <Text style={styles.small}>Tu pedido avanza solo: no tienes que hacer nada.</Text>}
               {order.payment === "rechazado" && <Text style={styles.small}>El monto del comprobante no coincide con el total. Sube un comprobante nuevo.</Text>}
             </View>
-            {order.payment === "rechazado" && (
+            {order.payment !== "pendiente" && (
+              <>
+                <Text style={styles.h2}>Seguimiento</Text>
+                <OrderTimeline order={order} />
+              </>
+            )}
+            {order.payment === "verificado" && stageIdx(order) >= 3 && (
+              <>
+                <Text style={styles.h2}>{order.deliveredAt ? "Destino de la entrega" : "Por dónde va tu pedido"}</Text>
+                <SatelliteMap orders={[order]} nowMs={now} onlyId={order.id} />
+              </>
+            )}
+            {order.payment === "rechazado" && order.mine && (
               <View style={styles.retry}>
                 <Text style={styles.h2}>Sube un comprobante nuevo</Text>
                 <Text style={styles.small}>Transfiere ${order.total} y adjunta el comprobante. Se verificará otra vez.</Text>
@@ -67,7 +84,7 @@ export default function Pedido() {
             <View style={styles.line} />
             <View style={styles.row}><Text style={{ flex: 1, fontFamily: fonts.body }}>Envío (ejemplo)</Text><Text>${order.shipping}</Text></View>
             <View style={styles.row}><Text style={{ flex: 1, fontFamily: fonts.bodyBold }}>Total</Text><Text style={{ fontFamily: fonts.bodyBold, color: colors.red }}>${order.total}</Text></View>
-            <Button label="Seguir comprando" variant="light" onPress={() => router.dismissTo("/catalogo")} style={{ marginTop: 18 }} />
+            {order.mine && <Button label="Seguir comprando" variant="light" onPress={() => router.dismissTo("/catalogo")} style={{ marginTop: 18 }} />}
           </>
         )}
       </ScrollView>

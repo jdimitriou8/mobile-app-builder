@@ -15,3 +15,20 @@ export function formatDateTime(iso: string): string {
   const mm = String(d.getMinutes()).padStart(2, "0");
   return `${formatDate(iso)}, ${hh}:${mm}`;
 }
+
+// Hora con segundos, ej.: "14:08:25". En la demo los pasos duran segundos.
+export function formatTime(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+
+// Hora de un evento: solo la hora si es el mismo día que `ref`; si no, con fecha corta.
+export function formatEventTime(iso: string, ref: string): string {
+  const a = new Date(iso);
+  const b = new Date(ref);
+  if (Number.isNaN(a.getTime()) || Number.isNaN(b.getTime())) return "";
+  const sameDay = a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  return sameDay ? formatTime(iso) : `${formatDate(iso)}, ${formatTime(iso).slice(0, 5)}`;
+}

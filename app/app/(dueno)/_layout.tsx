@@ -1,0 +1,35 @@
+import { Redirect, Tabs } from "expo-router";
+import { View } from "react-native";
+import { AppHeader } from "../../components/AppHeader";
+import { BottomBar } from "../../components/BottomBar";
+import { DemoBar } from "../../components/DemoBar";
+import { useCart } from "../../lib/cart";
+import { useOrders } from "../../lib/orders";
+import { useSession } from "../../lib/session";
+import { colors } from "../../lib/theme";
+
+export default function DuenoLayout() {
+  const { session, loading, signOut } = useSession();
+  const { clear } = useCart();
+  const { reset } = useOrders();
+  const exitDemo = async () => {
+    clear();
+    reset();
+    await signOut();
+  };
+  if (loading) return null;
+  if (!session) return <Redirect href="/" />;
+  if (session.role !== "dueno") return <Redirect href="/catalogo" />;
+  return (
+    <View style={{ flex: 1 }}>
+      <AppHeader actionLabel={session.demo ? "Salir de la demo" : "Salir"} onAction={exitDemo} />
+      <DemoBar />
+      <Tabs tabBar={(props) => <BottomBar {...props} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.bone } }}>
+        <Tabs.Screen name="flujo" options={{ title: "Flujo" }} />
+        <Tabs.Screen name="mapa" options={{ title: "Mapa" }} />
+        <Tabs.Screen name="seguimiento" options={{ title: "Pedidos" }} />
+        <Tabs.Screen name="atencion" options={{ title: "Atención" }} />
+      </Tabs>
+    </View>
+  );
+}

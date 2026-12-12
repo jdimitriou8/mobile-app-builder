@@ -1,5 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createContext, ReactNode, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { sampleHistory, seedShopOrders } from "./demoData";
+import { advance, OrderEvent, STAGES, stageIndex } from "./tracking";
 
 // Todo SIMULADO: el pago no se cobra ni se verifica con ningún banco real.
 export type PaymentStatus = "pendiente" | "verificado" | "rechazado";
@@ -8,6 +10,8 @@ export type DemoOutcome = "valido" | "monto_distinto";
 export type OrderItem = { productId: string; name: string; emoji: string; qty: number; unitPrice: number };
 export type Order = {
   id: number;
+  customer: string; // "Tú" para los pedidos de quien prueba; nombres inventados para la tienda de ejemplo
+  mine: boolean; // true si lo hizo esta persona como cliente
   items: OrderItem[];
   subtotal: number;
   shipping: number;
@@ -15,7 +19,10 @@ export type Order = {
   payment: PaymentStatus;
   demoOutcome: DemoOutcome;
   createdAt: string;
-  deliveredAt?: string; // fecha de entrega; lo asignará el seguimiento automático
+  verifiedAt?: string;
+  deliveredAt?: string;
+  guide?: string;
+  events: OrderEvent[]; // historial con hora de cada paso (sirve para reclamos)
 };
 
 // Grupos para la lista de pedidos: lo que está en curso, lo ya entregado y lo rechazado.
@@ -42,32 +49,15 @@ export function countOrders(orders: Order[]): Record<OrderFilter, number> {
   };
 }
 
-// Pedidos de ejemplo de meses anteriores, solo para probar la lista con historial largo.
-export function sampleHistory(now: Date = new Date()): Order[] {
-  const daysAgo = (n: number) => new Date(now.getTime() - n * 86400000).toISOString();
-  const mk = (id: number, days: number, name: string, emoji: string, qty: number, unit: number, payment: PaymentStatus, delivered: boolean): Order => {
-    const subtotal = qty * unit;
-    return { id, items: [{ productId: `ej-${id}`, name, emoji, qty, unitPrice: unit }], subtotal, shipping: 5, total: subtotal + 5, payment, demoOutcome: payment === "rechazado" ? "monto_distinto" : "valido", createdAt: daysAgo(days), deliveredAt: delivered ? daysAgo(days - 3) : undefined };
-  };
-  return [
-    mk(1001, 150, "Whey Protein 2lb", "🥛", 1, 42, "verificado", true),
-    mk(1008, 120, "Creatina Monohidrato 300g", "⚡", 2, 24, "verificado", true),
-    mk(1015, 95, "Mass Gainer 5lb", "🍌", 1, 48, "rechazado", false),
-    mk(1022, 70, "Pre-entreno Explosivo", "🔥", 1, 30, "verificado", true),
-    mk(1030, 45, "Proteína Isolate 2lb", "💪", 1, 55, "verificado", true),
-    mk(1036, 30, "Whey Protein 2lb", "🥛", 5, 38, "verificado", true),
-    mk(1041, 14, "Creatina Monohidrato 300g", "⚡", 1, 24, "rechazado", false),
-    mk(1046, 6, "Pre-entreno Explosivo", "🔥", 2, 30, "verificado", true),
-  ];
-}
-
 type NewOrder = Pick<Order, "items" | "subtotal" | "shipping" | "total" | "demoOutcome">;
 
 type OrdersState = {
   orders: Order[];
+  now: number; // reloj de la app (se actualiza cada segundo)
   createOrder: (data: NewOrder) => Order;
   retryPayment: (id: number, outcome: DemoOutcome) => void;
   addSampleHistory: () => void;
+  seedShop: () => void;
   reset: () => void;
 };
 
@@ -76,28 +66,42 @@ const FIRST_ID = 1050;
 const VERIFY_DELAY_MS = 1500;
 const Ctx = createContext<OrdersState | null>(null);
 
-// Resultado de la verificación automática simulada del comprobante.
-export function verify(outcome: DemoOutcome): PaymentStatus {
-  return outcome === "valido" ? "verificado" : "rechazado";
-}
-
 export function statusLabel(payment: PaymentStatus): string {
   return { pendiente: "Verificando pago…", verificado: "Pago verificado", rechazado: "Pago rechazado" }[payment];
 }
 
-// Etiqueta del pedido completo: si ya se entregó, lo dice.
+// Etiqueta del pedido completo: pago pendiente/rechazado, o la etapa actual del envío.
 export function orderStatusLabel(o: Order): string {
-  return o.deliveredAt && o.payment !== "rechazado" ? "Entregado" : statusLabel(o.payment);
+  if (o.payment === "verificado") return STAGES[stageIndex(o.events)].label;
+  return statusLabel(o.payment);
+}
+
+// Pedidos guardados por versiones anteriores de la app: se completan los campos nuevos.
+export function normalizeOrder(raw: Partial<Order> & { id: number; createdAt: string; payment: PaymentStatus }): Order {
+  const o = raw as Order;
+  const events = o.events ?? [{ kind: "recibido" as const, at: o.createdAt }];
+  const verifiedAt = o.verifiedAt ?? (o.payment === "verificado" ? o.createdAt : undefined);
+  return { ...o, customer: o.customer ?? "Tú", mine: o.mine ?? true, events, verifiedAt };
 }
 
 export function OrdersProvider({ children }: { children: ReactNode }) {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loaded, setLoaded] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
+  // Verificación automática SIMULADA del comprobante.
   const resolveLater = useCallback((id: number, outcome: DemoOutcome) => {
     const t = setTimeout(() => {
-      setOrders((cur) => cur.map((o) => (o.id === id && o.payment === "pendiente" ? { ...o, payment: verify(outcome) } : o)));
+      const at = new Date().toISOString();
+      setOrders((cur) =>
+        cur.map((o) => {
+          if (o.id !== id || o.payment !== "pendiente") return o;
+          return outcome === "valido"
+            ? { ...o, payment: "verificado", verifiedAt: at, events: [...o.events, { kind: "pago_verificado", at }] }
+            : { ...o, payment: "rechazado", events: [...o.events, { kind: "pago_rechazado", at }] };
+        }),
+      );
     }, VERIFY_DELAY_MS);
     timers.current.push(t);
   }, []);
@@ -106,10 +110,10 @@ export function OrdersProvider({ children }: { children: ReactNode }) {
     AsyncStorage.getItem(KEY)
       .then((raw) => {
         if (!raw) return;
-        const saved = JSON.parse(raw) as Order[];
+        const saved = (JSON.parse(raw) as Order[]).map(normalizeOrder);
         setOrders(saved);
         // Si la app se cerró mientras se verificaba, se resuelve al volver.
-        saved.filter((o) => o.payment === "pendiente").forEach((o) => resolveLater(o.id, o.demoOutcome));
+        saved.filter((o) => o.payment === "pendiente" && o.mine).forEach((o) => resolveLater(o.id, o.demoOutcome));
       })
       .catch(() => {})
       .finally(() => setLoaded(true));
@@ -121,10 +125,29 @@ export function OrdersProvider({ children }: { children: ReactNode }) {
     if (loaded) AsyncStorage.setItem(KEY, JSON.stringify(orders)).catch(() => {});
   }, [orders, loaded]);
 
+  // Reloj: cada segundo los pedidos verificados avanzan solos a la etapa que les toca.
+  useEffect(() => {
+    const tick = setInterval(() => {
+      const t = Date.now();
+      setNow(t);
+      setOrders((cur) => {
+        let changed = false;
+        const next = cur.map((o) => {
+          const a = advance(o, t);
+          if (a !== o) changed = true;
+          return a;
+        });
+        return changed ? next : cur;
+      });
+    }, 1000);
+    return () => clearInterval(tick);
+  }, []);
+
   const createOrder = useCallback(
     (data: NewOrder): Order => {
-      const id = Math.max(FIRST_ID - 1, ...orders.map((o) => o.id)) + 1;
-      const order: Order = { ...data, id, payment: "pendiente", createdAt: new Date().toISOString() };
+      const id = Math.max(FIRST_ID - 1, ...orders.filter((o) => o.mine).map((o) => o.id)) + 1;
+      const createdAt = new Date().toISOString();
+      const order: Order = { ...data, id, customer: "Tú", mine: true, payment: "pendiente", createdAt, events: [{ kind: "recibido", at: createdAt }] };
       setOrders((cur) => [order, ...cur]);
       resolveLater(id, data.demoOutcome);
       return order;
@@ -146,6 +169,11 @@ export function OrdersProvider({ children }: { children: ReactNode }) {
     setOrders((cur) => [...cur, ...sampleHistory().filter((s) => !cur.some((o) => o.id === s.id))]);
   }, []);
 
+  // Demo del dueño: agrega pedidos de otros clientes (inventados), una sola vez.
+  const seedShop = useCallback(() => {
+    setOrders((cur) => [...cur, ...seedShopOrders().filter((s) => !cur.some((o) => o.id === s.id))]);
+  }, []);
+
   // Borra todos los pedidos (al salir de la demo, cada persona empieza de cero).
   const reset = useCallback(() => {
     timers.current.forEach(clearTimeout);
@@ -153,7 +181,7 @@ export function OrdersProvider({ children }: { children: ReactNode }) {
     setOrders([]);
   }, []);
 
-  return <Ctx.Provider value={{ orders, createOrder, retryPayment, addSampleHistory, reset }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ orders, now, createOrder, retryPayment, addSampleHistory, seedShop, reset }}>{children}</Ctx.Provider>;
 }
 
 export function useOrders(): OrdersState {
