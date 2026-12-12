@@ -16,8 +16,10 @@ import { lineTotal, unitPrice } from "../lib/pricing";
 import { useSession } from "../lib/session";
 import { colors, fonts } from "../lib/theme";
 import { useProducts } from "../lib/useProduct";
+import { SIDE, useBarSpace } from "../lib/layout";
 
 export default function Producto() {
+  const barSpace = useBarSpace();
   const { session, loading } = useSession();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { status, retry, byId } = useProducts();
@@ -32,7 +34,7 @@ export default function Producto() {
   return (
     <View style={{ flex: 1 }}>
       <AppHeader />
-      <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: 30 }}>
+      <ScrollView contentContainerStyle={{ padding: SIDE, paddingBottom: barSpace }}>
         <BackBar />
         {status === "loading" && <ActivityIndicator color={colors.red} style={{ margin: 30 }} />}
         {status === "error" && <Notice emoji="📡" title="No pudimos cargar el producto" actionLabel="Reintentar" onAction={retry} />}

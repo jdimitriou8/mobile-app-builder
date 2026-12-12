@@ -8,11 +8,13 @@ import { OrderStageBar } from "../../components/OrderStageBar";
 import { formatDateTime } from "../../lib/format";
 import { filterOrders, OrderFilter, orderStatusLabel, useOrders } from "../../lib/orders";
 import { colors, fonts, MIN_TOUCH } from "../../lib/theme";
+import { SIDE, useBarSpace } from "../../lib/layout";
 
 const VALID: OrderFilter[] = ["en_curso", "entregados", "rechazados", "todos"];
 
 // Solo lectura: el dueño mira, no cambia nada (todo avanza solo). Se puede abrir con ?filtro=rechazados.
 export default function Seguimiento() {
+  const barSpace = useBarSpace();
   const { orders, seedShop, cloud, syncError, refresh } = useOrders();
   const { filtro } = useLocalSearchParams<{ filtro?: string }>();
   const [filter, setFilter] = useState<OrderFilter>("en_curso");
@@ -21,7 +23,7 @@ export default function Seguimiento() {
   }, [filtro]);
   const list = filterOrders(orders, filter);
   return (
-    <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: 30 }}>
+    <ScrollView contentContainerStyle={{ padding: SIDE, paddingBottom: barSpace }}>
       <Text style={styles.h1} accessibilityRole="header">Seguimiento de pedidos</Text>
       <Text style={styles.small}>Toca un pedido para ver su historial con horas.</Text>
       <SyncNotice error={syncError} onRetry={refresh} />

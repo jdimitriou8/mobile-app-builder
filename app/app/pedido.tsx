@@ -18,10 +18,12 @@ import { stageIndex } from "../lib/tracking";
 import { DemoOutcome, orderStatusLabel, useOrders } from "../lib/orders";
 import { useSession } from "../lib/session";
 import { colors, fonts } from "../lib/theme";
+import { SIDE, useBarSpace } from "../lib/layout";
 
 const stageIdx = (o: { events: Parameters<typeof stageIndex>[0] }) => stageIndex(o.events);
 
 export default function Pedido() {
+  const barSpace = useBarSpace();
   const { session, loading } = useSession();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { orders, retryPayment, now } = useOrders();
@@ -35,7 +37,7 @@ export default function Pedido() {
   return (
     <View style={{ flex: 1 }}>
       <AppHeader />
-      <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: 30 }}>
+      <ScrollView contentContainerStyle={{ padding: SIDE, paddingBottom: barSpace }}>
         <BackBar label={session.role === "dueno" ? "← Seguimiento" : "← Mis pedidos"} fallback={session.role === "dueno" ? "/seguimiento" : "/pedidos"} />
         {!order ? (
           <Notice emoji="🔎" title="No encontramos este pedido" actionLabel="Ir a mis pedidos" onAction={() => router.dismissTo(session.role === "dueno" ? "/seguimiento" : "/pedidos")} />

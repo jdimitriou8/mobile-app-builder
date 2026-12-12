@@ -10,12 +10,14 @@ import { formatDateTime } from "../../lib/format";
 import { CHANNEL_LABEL, useOrders } from "../../lib/orders";
 import { useQuestions } from "../../lib/questions";
 import { colors, fonts } from "../../lib/theme";
+import { SIDE, useBarSpace } from "../../lib/layout";
 
 type Section = "pagos" | "preguntas" | "demoras" | "atendidas";
 const SECTIONS: Section[] = ["pagos", "preguntas", "demoras", "atendidas"];
 
 // Solo lo excepcional: lo demás lo resuelve la app sola. Dividido en secciones; lo atendido queda registrado.
 export default function Atencion() {
+  const barSpace = useBarSpace();
   const { orders } = useOrders();
   const { questions, markHandled, answerQuestion } = useQuestions();
   const [drafts, setDrafts] = useState<Record<number, string>>({});
@@ -53,7 +55,7 @@ export default function Atencion() {
   const label: Record<Section, string> = { pagos: `Pagos rechazados (${rejected.length})`, preguntas: `Preguntas (${pend.length})`, demoras: `Demoras (${delays.length})`, atendidas: `Atendidas (${log.length})` };
 
   return (
-    <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: 30 }}>
+    <ScrollView contentContainerStyle={{ padding: SIDE, paddingBottom: barSpace }}>
       <Text style={styles.h1} accessibilityRole="header">Atención</Text>
       <Text style={styles.small}>Aquí solo aparece lo que la app no pudo resolver sola.</Text>
       <View style={{ height: 10 }} />

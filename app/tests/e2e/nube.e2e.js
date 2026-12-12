@@ -29,6 +29,17 @@ async function buy(p, { ship = 'servientrega', outcome = 'valido' } = {}) {
     await p.getByTestId('bar-seguimiento').count() === 0 && T(true, 'DEMO dueño: pestañas normales');
     T(log.filter(l => /rest\/v1|rpc/.test(l)).length === 0, 'DEMO: cero llamadas a pedidos/preguntas/productos/funciones de la nube (' + log.length + ' llamadas en total: ' + [...new Set(log)].join(', ') + ')');
     T(errs.length === 0, 'DEMO sin errores'); await ctx.close(); }
+  // Diseño: viewport-fit=cover y barra flotante (separada de los bordes, con desenfoque)
+  { const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); const p = await ctx.newPage(); await install(p);
+    await p.goto(U); await p.waitForTimeout(500);
+    T((await p.locator('meta[name=viewport]').getAttribute('content')).includes('viewport-fit=cover'), 'diseño: viewport-fit=cover presente');
+    await p.getByTestId('demo-cliente').click(); await p.waitForTimeout(1200);
+    const r = await p.getByTestId('tab-bar').boundingBox();
+    T(r.x >= 12 && r.x + r.width <= 390 - 12 && r.y + r.height <= 844 - 8, 'diseño: la barra flota separada de los bordes');
+    T((await p.getByTestId('tab-bar').evaluate(e => getComputedStyle(e).backdropFilter)).includes('blur'), 'diseño: la barra tiene efecto de vidrio (blur)');
+    await p.mouse.move(200, 400); await p.mouse.wheel(0, 5000); await p.waitForTimeout(500);
+    const last = await p.locator('[data-testid^=product-]').last().boundingBox();
+    T(last.y + last.height <= r.y, 'diseño: el último producto no queda tapado por la barra'); await ctx.close(); }
   // 2) CLIENTE con cuenta real
   const ctxA = await b.newContext({ viewport: { width: 430, height: 900 } }); const pa = await ctxA.newPage(); const fake = await install(pa); const errsA = []; pa.on('pageerror', e => errsA.push(e.message));
   await login(pa, 'cli@x.com');

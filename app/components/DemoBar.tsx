@@ -28,7 +28,7 @@ export function DemoBar() {
 }
 
 const styles = StyleSheet.create({
-  bar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: "#efe5c9", paddingLeft: 14, paddingRight: 8, paddingVertical: 4 },
+  bar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: "#efe5c9", paddingLeft: 18, paddingRight: 10, paddingVertical: 4 },
   text: { fontFamily: fonts.bodyMedium, fontSize: 11, color: "#4a3f1c", flex: 1 },
   btn: { minHeight: MIN_TOUCH, paddingHorizontal: 12, justifyContent: "center", borderRadius: 16, backgroundColor: colors.ink, borderBottomWidth: 3, borderBottomColor: "#000" },
   btnText: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.bone },

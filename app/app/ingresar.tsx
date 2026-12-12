@@ -41,7 +41,7 @@ export default function Ingresar() {
     <View style={{ flex: 1 }}>
       <AppHeader />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 30 }} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 30 }} keyboardShouldPersistTaps="handled">
           <BackBar fallback="/" label="← Volver" />
           <Text style={styles.h1} accessibilityRole="header">{mode === "entrar" ? "Entrar a tu cuenta" : "Crear cuenta"}</Text>
           <View style={{ flexDirection: "row", gap: 8, marginVertical: 12 }}>

@@ -14,7 +14,8 @@ const TAGS = [
   '<meta name="apple-mobile-web-app-capable" content="yes"/>',
   '<meta name="mobile-web-app-capable" content="yes"/>',
   '<meta name="apple-mobile-web-app-title" content="SUPPLEFIT"/>',
-  '<meta name="apple-mobile-web-app-status-bar-style" content="black"/>',
+  // Barra de estado translúcida: la app llena toda la pantalla y el contenido respeta las zonas seguras (env(safe-area-inset-*)).
+  '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>',
 ].join("");
 
 function walk(dir) {
@@ -28,7 +29,9 @@ let count = 0;
 for (const file of walk(DIST).filter((f) => f.endsWith(".html"))) {
   const html = readFileSync(file, "utf8");
   if (html.includes('rel="manifest"')) continue;
-  writeFileSync(file, html.replace("</head>", `${TAGS}</head>`));
+  // viewport-fit=cover: sin esto el iPhone no informa las zonas seguras (notch y barra de inicio) y todo queda pegado.
+  const fixed = html.replace(/(<meta name="viewport" content="[^"]*?)"/, '$1, viewport-fit=cover"');
+  writeFileSync(file, fixed.replace("</head>", `${TAGS}</head>`));
   count++;
 }
 // GitHub Pages: .nojekyll evita que ignore la carpeta _expo; 404.html = inicio, para que los enlaces directos funcionen.

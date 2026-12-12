@@ -13,8 +13,10 @@ import { DemoOutcome, useOrders } from "../../lib/orders";
 import { cartTotals, lineTotal, Line, unitPrice } from "../../lib/pricing";
 import { colors, fonts } from "../../lib/theme";
 import { useProducts } from "../../lib/useProduct";
+import { SIDE, useBarSpace } from "../../lib/layout";
 
 export default function Carrito() {
+  const barSpace = useBarSpace();
   const { items, setQty, remove, clear, shipping: method, setShipping } = useCart();
   const { createOrder } = useOrders();
   const { status, retry, byId } = useProducts();
@@ -71,7 +73,7 @@ export default function Carrito() {
   };
 
   return (
-    <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: 30 }}>
+    <ScrollView contentContainerStyle={{ padding: SIDE, paddingBottom: barSpace }}>
       <Text style={styles.h1} accessibilityRole="header">Carrito</Text>
       {lines.map(({ product, qty }) => (
         <View key={product.id} style={styles.card} testID={`cart-${product.id}`}>

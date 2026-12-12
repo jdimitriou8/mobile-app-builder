@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { AppHeader } from "../components/AppHeader";
 import { Button } from "../components/Button";
 import { colors, fonts } from "../lib/theme";
+import { SIDE, useBarSpace } from "../lib/layout";
 
 // Página pública: se abre en /privacidad sin necesidad de entrar a la app.
 const SECTIONS: { title: string; text: string }[] = [
@@ -19,10 +20,11 @@ const SECTIONS: { title: string; text: string }[] = [
 ];
 
 export default function Privacidad() {
+  const barSpace = useBarSpace();
   return (
     <View style={{ flex: 1 }}>
       <AppHeader />
-      <ScrollView contentContainerStyle={styles.body}>
+      <ScrollView contentContainerStyle={[styles.body, { paddingBottom: barSpace }]}>
         <Text style={styles.h1} accessibilityRole="header">Política de privacidad</Text>
         <Text style={styles.date}>Última actualización: 12 de diciembre de 2026</Text>
         {SECTIONS.map((s) => (
@@ -38,7 +40,7 @@ export default function Privacidad() {
 }
 
 const styles = StyleSheet.create({
-  body: { padding: 18, paddingBottom: 40 },
+  body: { padding: SIDE, paddingBottom: 40 },
   h1: { fontFamily: fonts.title, fontSize: 22, color: colors.ink },
   date: { fontFamily: fonts.body, fontSize: 12, color: colors.muted, marginTop: 4 },
   h2: { fontFamily: fonts.title, fontSize: 15, color: colors.ink },

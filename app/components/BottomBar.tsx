@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
-import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Animated, Pressable, StyleSheet, Text } from "react-native";
 import { colors, fonts } from "../lib/theme";
+import { GlassBar } from "./GlassBar";
 
 // Tipos mínimos de lo que entrega la barra de pestañas.
 type BarProps = {
@@ -39,9 +39,8 @@ export function BarTab({ label, icon, focused, onPress, testID }: { label: strin
 
 // Barra inferior con botones en relieve; el seleccionado se enciende en rojo.
 export function BottomBar({ state, descriptors, emitter, navigateToTab }: BarProps) {
-  const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.bar, { paddingBottom: 8 + insets.bottom }]}>
+    <GlassBar testID="tab-bar">
       {state.routes.map((route, i) => {
         const focused = state.index === i;
         const onPress = () => {
@@ -50,15 +49,15 @@ export function BottomBar({ state, descriptors, emitter, navigateToTab }: BarPro
         };
         return <BarTab key={route.key} testID={`bar-${route.name}`} label={descriptors[route.key].options.title ?? route.name} icon={ICONS[route.name] ?? "•"} focused={focused} onPress={onPress} />;
       })}
-    </View>
+    </GlassBar>
   );
 }
 
 const styles = StyleSheet.create({
-  bar: { flexDirection: "row", gap: 6, padding: 8, backgroundColor: colors.ink },
-  tab: { minHeight: 56, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: colors.inkSoft, borderBottomWidth: 4, borderBottomColor: "#0b0909" },
-  tabOn: { backgroundColor: colors.red, borderBottomColor: colors.redDark },
-  pressed: { transform: [{ translateY: 3 }], borderBottomWidth: 1 },
-  label: { fontFamily: fonts.bodyMedium, fontSize: 11, color: "#d8d0c2" },
+  // La pestaña activa es una "gota": píldora roja con brillo arriba.
+  tab: { flex: 1, height: 54, borderRadius: 999, alignItems: "center", justifyContent: "center" },
+  tabOn: { backgroundColor: colors.red, borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.35)", shadowColor: colors.redDark, shadowOpacity: 0.45, shadowRadius: 8, shadowOffset: { width: 0, height: 4 } },
+  pressed: { opacity: 0.7, transform: [{ scale: 0.95 }] },
+  label: { fontFamily: fonts.bodyMedium, fontSize: 11, color: colors.inkSoft },
   labelOn: { fontFamily: fonts.bodyBold, color: "#fff" },
 });

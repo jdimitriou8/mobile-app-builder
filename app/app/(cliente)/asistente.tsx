@@ -7,6 +7,7 @@ import { customerPhone, SHOP_PHONE } from "../../lib/contact";
 import { filterOrders, orderStatusLabel, useOrders } from "../../lib/orders";
 import { useProducts } from "../../lib/useProduct";
 import { useQuestions } from "../../lib/questions";
+import { SIDE, useBarSpace } from "../../lib/layout";
 import { colors, fonts, MIN_TOUCH } from "../../lib/theme";
 
 type Msg = { id: number; from: "yo" | "bot"; text: string; productIds?: string[] };
@@ -14,6 +15,7 @@ const EXAMPLES = ["¿Qué me recomiendas para ganar masa muscular?", "¿Cuál no
 const WELCOME: Msg = { id: 0, from: "bot", text: "¡Hola! Soy el asistente de SUPPLEFIT. Escríbeme lo que quieras: recomendaciones, precios, cómo tomar un producto, envíos o el estado de tu pedido." };
 
 export default function Asistente() {
+  const barSpace = useBarSpace();
   const { orders } = useOrders();
   const { addQuestion, questions } = useQuestions();
   const { products } = useProducts();
@@ -46,7 +48,7 @@ export default function Asistente() {
       <View style={styles.top}>
         <Text style={styles.ai} testID="ai-label">🤖 Generado por IA (simulado) · puede equivocarse</Text>
       </View>
-      <ScrollView ref={scroll} contentContainerStyle={{ padding: 14, paddingBottom: 10 }} testID="chat">
+      <ScrollView ref={scroll} contentContainerStyle={{ padding: SIDE, paddingBottom: 10 }} testID="chat">
         {msgs.map((m) => (
           <View key={m.id} style={[styles.bubble, m.from === "yo" ? styles.me : styles.bot]} testID={m.from === "yo" ? "msg-me" : "msg-bot"}>
             <Text style={[styles.msg, m.from === "yo" && { color: "#fff" }]}>{m.text}</Text>
@@ -79,7 +81,7 @@ export default function Asistente() {
           </View>
         )}
       </ScrollView>
-      <View style={styles.bar}>
+      <View style={[styles.bar, { paddingBottom: barSpace - 4 }]}>
         {left <= 0 ? (
           <Text style={styles.limit} testID="limit">Llegaste al límite de mensajes de la demo ({MAX_USER_MESSAGES}). Sal de la demo para empezar de nuevo.</Text>
         ) : (
@@ -97,7 +99,7 @@ export default function Asistente() {
 }
 
 const styles = StyleSheet.create({
-  top: { backgroundColor: "#efe5c9", paddingHorizontal: 14, paddingVertical: 6 },
+  top: { backgroundColor: "#efe5c9", paddingHorizontal: 18, paddingVertical: 6 },
   ai: { fontFamily: fonts.bodyMedium, fontSize: 12, color: "#4a3f1c" },
   bubble: { maxWidth: "88%", borderRadius: 16, padding: 10, marginBottom: 8 },
   bot: { alignSelf: "flex-start", backgroundColor: "#fff", borderWidth: 1, borderColor: colors.line },
@@ -109,7 +111,7 @@ const styles = StyleSheet.create({
   mineTitle: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.ink, marginBottom: 6 },
   mineItem: { paddingVertical: 6, borderTopWidth: 1, borderTopColor: "#ecdca0" },
   hint: { fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.muted },
-  bar: { padding: 10, backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.line },
+  bar: { paddingTop: 10, paddingHorizontal: 18, backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.line },
   left: { fontFamily: fonts.body, fontSize: 11, color: colors.muted, marginBottom: 6 },
   limit: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.redDark },
   input: { flex: 1, minHeight: MIN_TOUCH, borderWidth: 1, borderColor: colors.lineDark, borderRadius: 12, paddingHorizontal: 12, backgroundColor: "#fff", fontFamily: fonts.body, fontSize: 14, color: colors.ink },

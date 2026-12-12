@@ -6,15 +6,17 @@ import { ProductCard } from "../../components/ProductCard";
 import { CATEGORIES, filterByCategory } from "../../lib/products";
 import { useProducts } from "../../lib/useProduct";
 import { colors, fonts } from "../../lib/theme";
+import { SIDE, useBarSpace } from "../../lib/layout";
 
 export default function Catalogo() {
+  const barSpace = useBarSpace();
   const { products, status, retry: load } = useProducts();
   const [category, setCategory] = useState<(typeof CATEGORIES)[number]>("Todos");
 
   const visible = filterByCategory(products, category);
 
   return (
-    <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.body}>
+    <ScrollView style={{ flex: 1 }} contentContainerStyle={[styles.body, { paddingBottom: barSpace }]}>
       <Text style={styles.h1} accessibilityRole="header">Catálogo</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
         {CATEGORIES.map((c) => (
@@ -36,7 +38,7 @@ export default function Catalogo() {
 }
 
 const styles = StyleSheet.create({
-  body: { padding: 14, paddingBottom: 24 },
+  body: { padding: SIDE, paddingBottom: 24 },
   h1: { fontFamily: fonts.title, fontSize: 21, color: colors.ink, marginBottom: 10 },
   chips: { gap: 8, paddingBottom: 12, paddingRight: 8 },
   loading: { fontFamily: fonts.body, color: colors.muted, textAlign: "center", marginTop: 8 },

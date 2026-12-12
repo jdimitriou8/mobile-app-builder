@@ -8,10 +8,12 @@ import { useQuestions } from "../../lib/questions";
 import { SHIPPING, SHIPPING_METHODS } from "../../lib/shipping";
 import { STAGES, stageIndex } from "../../lib/tracking";
 import { colors, fonts } from "../../lib/theme";
+import { SIDE, useBarSpace } from "../../lib/layout";
 
 const LABEL: Record<string, string> = { recibido: "recibido", pago_verificado: "pago verificado automáticamente", pago_rechazado: "pago rechazado (cliente avisado)", preparando: "en preparación", enviado: "enviado con guía automática", en_camino: "en camino", entregado: "entregado" };
 
 export default function Flujo() {
+  const barSpace = useBarSpace();
   const { orders, seedShop, cloud, syncError, refresh } = useOrders();
   const { questions } = useQuestions();
   const pendingQ = questions.filter((q) => q.status === "pendiente").length;
@@ -28,7 +30,7 @@ export default function Flujo() {
   const byShip = SHIPPING_METHODS.map((m) => ({ m, n: orders.filter((o) => o.shippingMethod === m).length }));
   const feed = orders.flatMap((o) => o.events.map((e) => ({ o, e }))).sort((a, b) => b.e.at.localeCompare(a.e.at)).slice(0, 8);
   return (
-    <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: 30 }}>
+    <ScrollView contentContainerStyle={{ padding: SIDE, paddingBottom: barSpace }}>
       <Text style={styles.h1} accessibilityRole="header">Así va tu negocio</Text>
       <SyncNotice error={syncError} onRetry={refresh} />
       <Text style={styles.small}>Todo es automático: tú solo supervisas. Toca un cuadro para ver esos pedidos.</Text>

@@ -44,3 +44,9 @@ Archivo: `app/tests/e2e/nube.e2e.js` (usa `fake-supabase.js`). Resultado de la �
 - RLS (PostgreSQL local): +11 comprobaciones → 63. Un cliente no puede responder ni escribir la columna `answer`; el cliente solo ve la respuesta a SU pregunta; el dueño responde una sola vez.
 - Navegador (Playwright, Supabase falso): 31 comprobaciones OK. Incluye: el error del servidor ahora se ve en pantalla, respuesta vacía rechazada, el cliente ve la respuesta, otro cliente no, y la barra de abajo en detalle de producto, pedido y perfil (cliente, dueño y demo).
 - Límite honesto: el servidor falso no es el Supabase real; la causa exacta del fallo reportado en el Supabase real no se pudo reproducir aquí (ver bitácora #47).
+
+## 7. Diseño para iPhone/Android (márgenes y barra flotante)
+- Vitest: +3 pruebas (medidas, `viewport-fit=cover` + barra de estado translúcida en el HTML publicado, barra con desenfoque y forma de píldora) → 37.
+- Navegador (iPhone 390×844 emulado): la barra flota separada de los bordes, tiene `backdrop-filter: blur`, y el último producto no queda tapado → 35 comprobaciones e2e en total.
+- Límite honesto: aquí no hay un iPhone real; las zonas seguras (`env(safe-area-inset-*)`) valen 0 en el navegador de pruebas. Lo verifica la persona usuaria en su iPhone.
+

@@ -7,7 +7,7 @@ type Props = { actionLabel?: string; onAction?: () => void; secondLabel?: string
 export function AppHeader({ actionLabel, onAction, secondLabel, onSecond }: Props) {
   const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.bar, { paddingTop: 12 + insets.top }]}>
+    <View style={[styles.bar, { paddingTop: 14 + insets.top }]}>
       <Text style={styles.logo} accessibilityRole="header">
         SUPPLE<Text style={{ color: "#d0605a" }}>FIT</Text>
       </Text>
@@ -28,7 +28,7 @@ export function AppHeader({ actionLabel, onAction, secondLabel, onSecond }: Prop
 }
 
 const styles = StyleSheet.create({
-  bar: { backgroundColor: colors.ink, paddingHorizontal: 16, paddingBottom: 12, flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  bar: { backgroundColor: colors.ink, paddingHorizontal: 20, paddingBottom: 14, flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   logo: { color: colors.bone, fontFamily: fonts.title, fontSize: 19, letterSpacing: 1.5 },
   action: { minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 18, backgroundColor: colors.bone, justifyContent: "center", borderBottomWidth: 3, borderBottomColor: colors.lineDark },
   actionText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.ink },

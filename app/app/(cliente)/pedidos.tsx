@@ -8,6 +8,7 @@ import { Notice } from "../../components/Notice";
 import { formatDateTime } from "../../lib/format";
 import { filterOrders, OrderFilter, orderStatusLabel, useOrders } from "../../lib/orders";
 import { colors, fonts } from "../../lib/theme";
+import { SIDE, useBarSpace } from "../../lib/layout";
 
 const FILTERS: { key: OrderFilter; label: string; empty: string }[] = [
   { key: "en_curso", label: "En curso", empty: "No tienes pedidos en curso." },
@@ -17,6 +18,7 @@ const FILTERS: { key: OrderFilter; label: string; empty: string }[] = [
 ];
 
 export default function Pedidos() {
+  const barSpace = useBarSpace();
   const { orders: all, addSampleHistory, cloud, syncError, refresh } = useOrders();
   const orders = all.filter((o) => o.mine);
   // El historial de ejemplo solo se ofrece al abrir /pedidos?demo=1 (para el dueño del proyecto, no para quien prueba).
@@ -26,7 +28,7 @@ export default function Pedidos() {
   const current = FILTERS.find((f) => f.key === filter)!;
 
   return (
-    <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: 30 }}>
+    <ScrollView contentContainerStyle={{ padding: SIDE, paddingBottom: barSpace }}>
       <Text style={styles.h1} accessibilityRole="header">Pedidos</Text>
       <SyncNotice error={syncError} onRetry={refresh} />
       <OrderFilters orders={orders} value={filter} onChange={setFilter} />
