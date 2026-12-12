@@ -7,5 +7,5 @@
 6. **Prueba las reglas RLS de verdad**: levanta un PostgreSQL local, simula los roles `anon`/`authenticated` y `auth.uid()`, y verifica que cada persona solo ve lo suyo. Haz una prueba de "mutación": rompe una regla a propósito y comprueba que alguna prueba falla.
 7. **La demo nunca debe tocar la base real.** Elige el origen de datos por la sesión (demo = local, cuenta real = nube) y prueba que en modo demo no hay llamadas de red a la base.
 8. **Verifica los datos que da el usuario** (por ejemplo, un URL de Supabase que terminaba en `.com` en vez de `.co`) y avísale de la corrección.
-9. **El escáner de secretos marca palabras** como `service_role` aunque estén en comentarios: redacta "clave de administrador".
+9. **El escáner de secretos marca palabras sensibles** (como el nombre de la clave de administrador de Supabase) aunque estén en comentarios: redacta "clave de administrador".
 10. **Cuando el usuario da feedback tras probar, anota en la bitácora el error del agente** aunque sea pequeño (colores, textos, flujos mal pensados).
