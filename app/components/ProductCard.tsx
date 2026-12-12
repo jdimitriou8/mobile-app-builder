@@ -1,10 +1,17 @@
-import { StyleSheet, Text, View } from "react-native";
+import { router } from "expo-router";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Product } from "../lib/products";
 import { colors, fonts } from "../lib/theme";
 
 export function ProductCard({ product }: { product: Product }) {
   return (
-    <View style={styles.card} testID={`product-${product.id}`}>
+    <Pressable
+      style={({ pressed }) => [styles.card, pressed && { transform: [{ translateY: 2 }] }]}
+      testID={`product-${product.id}`}
+      accessibilityRole="button"
+      accessibilityLabel={`Ver ${product.name}`}
+      onPress={() => router.push({ pathname: "/producto", params: { id: product.id } })}
+    >
       <View style={styles.img}>
         <Text style={{ fontSize: 30 }}>{product.emoji}</Text>
       </View>
@@ -16,7 +23,7 @@ export function ProductCard({ product }: { product: Product }) {
           Por mayor (desde {product.wholesaleMinQty} u.): ${product.wholesalePrice} c/u
         </Text>
       </View>
-    </View>
+    </Pressable>
   );
 }
 

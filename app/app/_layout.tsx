@@ -4,6 +4,8 @@ import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { View } from "react-native";
+import { CartProvider } from "../lib/cart";
+import { OrdersProvider } from "../lib/orders";
 import { SessionProvider } from "../lib/session";
 import { colors } from "../lib/theme";
 
@@ -19,6 +21,8 @@ export default function RootLayout() {
 
   return (
     <SessionProvider>
+      <CartProvider>
+      <OrdersProvider>
       <StatusBar style="light" />
       {/* En computador la app se ve como un celular centrado. */}
       <View style={{ flex: 1, backgroundColor: colors.page, alignItems: "center" }}>
@@ -26,6 +30,8 @@ export default function RootLayout() {
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bone } }} />
         </View>
       </View>
+      </OrdersProvider>
+      </CartProvider>
     </SessionProvider>
   );
 }

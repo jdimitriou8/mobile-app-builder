@@ -2,11 +2,13 @@ import { Redirect, Tabs } from "expo-router";
 import { View } from "react-native";
 import { AppHeader } from "../../components/AppHeader";
 import { BottomBar } from "../../components/BottomBar";
+import { useCart } from "../../lib/cart";
 import { useSession } from "../../lib/session";
 import { colors } from "../../lib/theme";
 
 export default function ClienteLayout() {
   const { session, loading, signOut } = useSession();
+  const { count } = useCart();
   if (loading) return null;
   if (!session) return <Redirect href="/" />;
 
@@ -15,7 +17,7 @@ export default function ClienteLayout() {
       <AppHeader actionLabel={session.demo ? "Salir de la demo" : "Salir"} onAction={signOut} />
       <Tabs tabBar={(props) => <BottomBar {...props} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.bone } }}>
         <Tabs.Screen name="catalogo" options={{ title: "Catálogo" }} />
-        <Tabs.Screen name="carrito" options={{ title: "Carrito" }} />
+        <Tabs.Screen name="carrito" options={{ title: count > 0 ? `Carrito (${count})` : "Carrito" }} />
         <Tabs.Screen name="pedidos" options={{ title: "Pedidos" }} />
         <Tabs.Screen name="asistente" options={{ title: "Asistente" }} />
       </Tabs>

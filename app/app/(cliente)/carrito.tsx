@@ -1,10 +1,115 @@
-import { ScrollView } from "react-native";
+import { router } from "expo-router";
+import { useState } from "react";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Button } from "../../components/Button";
+import { Chip } from "../../components/Chip";
 import { Notice } from "../../components/Notice";
+import { QtyStepper } from "../../components/QtyStepper";
+import { useCart } from "../../lib/cart";
+import { DemoOutcome, useOrders } from "../../lib/orders";
+import { cartTotals, lineTotal, Line, unitPrice } from "../../lib/pricing";
+import { colors, fonts } from "../../lib/theme";
+import { useProducts } from "../../lib/useProduct";
 
 export default function Carrito() {
+  const { items, setQty, remove, clear } = useCart();
+  const { createOrder } = useOrders();
+  const { status, retry, byId } = useProducts();
+  const [receipt, setReceipt] = useState(false);
+  const [outcome, setOutcome] = useState<DemoOutcome>("valido");
+  const [error, setError] = useState("");
+
+  if (items.length === 0) {
+    return (
+      <ScrollView contentContainerStyle={{ padding: 14 }}>
+        <Text style={styles.h1} accessibilityRole="header">Carrito</Text>
+        <Notice emoji="🛒" title="Tu carrito está vacío" text="Agrega productos desde el catálogo." actionLabel="Ver catálogo" onAction={() => router.replace("/catalogo")} />
+      </ScrollView>
+    );
+  }
+  if (status === "loading") return <ActivityIndicator color={colors.red} style={{ margin: 40 }} />;
+  if (status === "error") return <ScrollView contentContainerStyle={{ padding: 14 }}><Notice emoji="📡" title="No pudimos cargar tu carrito" actionLabel="Reintentar" onAction={retry} /></ScrollView>;
+
+  const lines: Line[] = items.flatMap((i) => {
+    const product = byId(i.productId);
+    return product ? [{ product, qty: i.qty }] : [];
+  });
+  const { subtotal, shipping, total } = cartTotals(lines);
+
+  const confirm = () => {
+    if (!receipt) {
+      setError("Adjunta tu comprobante de transferencia para confirmar el pedido.");
+      return;
+    }
+    const order = createOrder({
+      items: lines.map((l) => ({ productId: l.product.id, name: l.product.name, emoji: l.product.emoji, qty: l.qty, unitPrice: unitPrice(l.product, l.qty) })),
+      subtotal,
+      shipping,
+      total,
+      demoOutcome: outcome,
+    });
+    clear();
+    setReceipt(false);
+    setError("");
+    router.push({ pathname: "/pedido", params: { id: String(order.id) } });
+  };
+
   return (
-    <ScrollView contentContainerStyle={{ padding: 14 }}>
-      <Notice emoji="🛒" title="Carrito: próximamente" text="Aquí verás los productos que agregues. Llega en el próximo incremento." />
+    <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: 30 }}>
+      <Text style={styles.h1} accessibilityRole="header">Carrito</Text>
+      {lines.map(({ product, qty }) => (
+        <View key={product.id} style={styles.card} testID={`cart-${product.id}`}>
+          <View style={styles.row}>
+            <Text style={{ fontSize: 28 }}>{product.emoji}</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.name}>{product.name}</Text>
+              <Text style={styles.muted}>${unitPrice(product, qty)} c/u{qty >= product.wholesaleMinQty ? " · precio por mayor ✓" : ""}</Text>
+            </View>
+            <Text style={styles.price}>${lineTotal(product, qty)}</Text>
+          </View>
+          <View style={[styles.row, { justifyContent: "space-between", marginTop: 8 }]}>
+            <QtyStepper qty={qty} onChange={(n) => setQty(product.id, n)} />
+            <Button label="Quitar" variant="light" onPress={() => remove(product.id)} style={{ minHeight: 44, paddingHorizontal: 14 }} />
+          </View>
+        </View>
+      ))}
+
+      <View style={styles.card}>
+        <View style={styles.row}><Text style={styles.flex}>Subtotal</Text><Text testID="subtotal">${subtotal}</Text></View>
+        <View style={styles.row}><Text style={styles.flex}>Envío (ejemplo)</Text><Text>${shipping}</Text></View>
+        <View style={styles.row}><Text style={[styles.flex, styles.bold]}>Total</Text><Text style={[styles.bold, { color: colors.red }]} testID="total">${total}</Text></View>
+      </View>
+
+      <Text style={styles.h2}>Pago por transferencia</Text>
+      <View style={styles.card}>
+        <Text style={styles.muted}>Banco de ejemplo · Cuenta 000-000-000 · SUPPLEFIT</Text>
+        <Text style={styles.muted}>Transfiere ${total} y adjunta tu comprobante. Se verifica automáticamente, sin esperar a nadie.</Text>
+        <Button testID="attach" label={receipt ? "✓ comprobante_demo.jpg adjuntado" : "Adjuntar comprobante (simulado)"} variant="light" onPress={() => { setReceipt((r) => !r); setError(""); }} style={{ marginTop: 10 }} />
+        <View style={styles.demo}>
+          <Text style={styles.demoTitle}>Solo para la demo: resultado de la verificación</Text>
+          <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap", marginTop: 6 }}>
+            <Chip label="Comprobante válido" selected={outcome === "valido"} onPress={() => setOutcome("valido")} />
+            <Chip label="Monto no coincide" selected={outcome === "monto_distinto"} onPress={() => setOutcome("monto_distinto")} />
+          </View>
+        </View>
+      </View>
+      {error ? <Text style={styles.error} accessibilityRole="alert" testID="error">{error}</Text> : null}
+      <Button testID="confirm" label="Confirmar pedido" onPress={confirm} />
     </ScrollView>
   );
 }
+
+const styles = StyleSheet.create({
+  h1: { fontFamily: fonts.title, fontSize: 21, color: colors.ink, marginBottom: 10 },
+  h2: { fontFamily: fonts.title, fontSize: 16, color: colors.ink, marginTop: 8, marginBottom: 8 },
+  card: { backgroundColor: colors.card, borderColor: colors.line, borderWidth: 1, borderBottomWidth: 3, borderRadius: 14, padding: 12, marginBottom: 10 },
+  row: { flexDirection: "row", alignItems: "center", gap: 10 },
+  flex: { flex: 1, fontFamily: fonts.body, color: colors.ink },
+  name: { fontFamily: fonts.title, fontSize: 14, color: colors.ink },
+  muted: { fontFamily: fonts.body, fontSize: 13, color: colors.muted },
+  price: { fontFamily: fonts.bodyBold, color: colors.red, fontSize: 16 },
+  bold: { fontFamily: fonts.bodyBold, fontSize: 16 },
+  error: { fontFamily: fonts.bodyMedium, color: colors.redDark, backgroundColor: "#f6e3e0", padding: 10, borderRadius: 10, marginBottom: 6 },
+  demo: { marginTop: 12, backgroundColor: "#efe5c9", borderRadius: 10, padding: 10, borderWidth: 1, borderStyle: "dashed", borderColor: "#b39b4d" },
+  demoTitle: { fontFamily: fonts.bodyMedium, fontSize: 12, color: "#4a3f1c" },
+});
