@@ -1,7 +1,7 @@
 # Pruebas y seguridad — SUPPLEFIT (prototipo)
 Fecha: 2026-12-12. Resultados reales de las ejecuciones hechas durante la construcción. Nada aquí está inventado: lo que falló se reporta.
 
-## 1. Pruebas automatizadas de la app (30 pruebas, 5 archivos)
+## 1. Pruebas automatizadas de la app (34 pruebas, 6 archivos)
 Comando: `cd app && npm test` (Vitest). Resultado: **5 archivos, 30 pruebas, todas pasan.**
 | Archivo | Qué comprueba |
 |---|---|
@@ -11,7 +11,7 @@ Comando: `cd app && npm test` (Vitest). Resultado: **5 archivos, 30 pruebas, tod
 | `tests/delay-shipping.test.ts` | días hábiles (salta fines de semana), entrega estimada, cuándo se puede reportar demora, veredicto "el cliente tuvo razón" |
 | `tests/assistant.test.ts` | normalización de texto, respuesta de envíos, recomendaciones, estado del pedido, derivación a la tienda y temas de salud |
 
-## 2. Reglas de seguridad de la base de datos (RLS) — 52 comprobaciones
+## 2. Reglas de seguridad de la base de datos (RLS) — 63 comprobaciones
 Comando: `PGHOST=… PGPORT=… PGUSER=… bash supabase/tests/run-rls-tests.sh` (PostgreSQL 16 local que simula los roles `anon`/`authenticated` y `auth.uid()` de Supabase; nunca se prueba contra la base real). Resultado: **todas pasan.**
 - Un cliente solo ve sus propios pedidos, preguntas y perfil; otro cliente no ve nada ajeno; sin sesión no se ve nada.
 - Solo el dueño ve todo. El catálogo es de lectura pública y nadie lo modifica desde la app (ni el dueño).
@@ -38,3 +38,9 @@ Archivo: `app/tests/e2e/nube.e2e.js` (usa `fake-supabase.js`). Resultado de la �
 - La verificación de pagos, las guías y el mapa son simulados (regla del proyecto: gasto $0). El avance por etapas se calcula con la hora del pago verificado (no hay un proceso automático en el servidor).
 - La clave publishable aparece en el código público; si se sospecha abuso se puede rotar en Supabase sin tocar los datos.
 - Los datos de los productos son de ejemplo y deben reemplazarse con los de las etiquetas reales.
+
+## 6. Incremento 7 (respuestas, error de «Marcar como atendida», barra siempre visible)
+- Vitest: +4 pruebas (validación de la respuesta y lectura desde la nube) → 34 en total.
+- RLS (PostgreSQL local): +11 comprobaciones → 63. Un cliente no puede responder ni escribir la columna `answer`; el cliente solo ve la respuesta a SU pregunta; el dueño responde una sola vez.
+- Navegador (Playwright, Supabase falso): 31 comprobaciones OK. Incluye: el error del servidor ahora se ve en pantalla, respuesta vacía rechazada, el cliente ve la respuesta, otro cliente no, y la barra de abajo en detalle de producto, pedido y perfil (cliente, dueño y demo).
+- Límite honesto: el servidor falso no es el Supabase real; la causa exacta del fallo reportado en el Supabase real no se pudo reproducir aquí (ver bitácora #47).

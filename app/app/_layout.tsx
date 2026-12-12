@@ -8,6 +8,7 @@ import { CartProvider } from "../lib/cart";
 import { OrdersProvider } from "../lib/orders";
 import { QuestionsProvider } from "../lib/questions";
 import { SessionProvider } from "../lib/session";
+import { RoleBar } from "../components/RoleBar";
 import { colors } from "../lib/theme";
 
 export default function RootLayout() {
@@ -29,7 +30,10 @@ export default function RootLayout() {
       {/* En computador la app se ve como un celular centrado. */}
       <View style={{ flex: 1, backgroundColor: colors.page, alignItems: "center" }}>
         <View style={{ flex: 1, width: "100%", maxWidth: 480, backgroundColor: colors.bone }}>
-          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bone } }} />
+          <View style={{ flex: 1 }}>
+            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bone } }} />
+          </View>
+          <RoleBar />
         </View>
       </View>
       </QuestionsProvider>

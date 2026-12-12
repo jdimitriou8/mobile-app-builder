@@ -23,3 +23,8 @@
 - Aprendizaje de proceso: probar las reglas RLS en un PostgreSQL local (con roles simulados y una prueba de "mutación") encontró fallos que una revisión a ojo no vería, y la demo debe separarse de la base real desde el diseño.
 - Aprendizaje de proceso: el usuario no técnico detecta fallos de lógica de negocio al probar (avisos que seguían visibles, quién reporta una demora, datos de ejemplo que aparecían sin pedirlos); conviene mostrar cada incremento publicado y pedir que lo pruebe antes de seguir.
 
+## v1.5 (2026-12-12)
+- Quinta prueba real (Incremento 7 de SUPPLEFIT): probar contra la base real encontró un fallo que mis pruebas con base simulada no vieron («Marcar como atendida» no hacía nada). Aprendizaje: nunca tragarse errores con `.catch(() => {})`; todo botón que llama a la nube debe mostrar el mensaje real del servidor.
+- Aprendizaje: las pantallas que se abren «encima» de las pestañas pierden la barra inferior; si el usuario pide que sea permanente, se dibuja una barra por rol en el layout raíz.
+- Aprendizaje: cuando el cliente necesita ver algo que escribe el dueño (respuestas), diseñar desde el inicio la lectura por RLS «solo lo mío» y probarla con dos clientes.
+

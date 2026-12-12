@@ -15,7 +15,7 @@ const WELCOME: Msg = { id: 0, from: "bot", text: "¡Hola! Soy el asistente de SU
 
 export default function Asistente() {
   const { orders } = useOrders();
-  const { addQuestion } = useQuestions();
+  const { addQuestion, questions } = useQuestions();
   const { products } = useProducts();
   const [msgs, setMsgs] = useState<Msg[]>([WELCOME]);
   const [text, setText] = useState("");
@@ -60,6 +60,17 @@ export default function Asistente() {
             })}
           </View>
         ))}
+        {questions.length > 0 && (
+          <View style={styles.mine} testID="my-questions">
+            <Text style={styles.mineTitle}>📨 Mis preguntas a la tienda</Text>
+            {questions.map((q) => (
+              <View key={q.id} style={styles.mineItem} testID="my-question">
+                <Text style={styles.msg}>Tú: “{q.text}”</Text>
+                {q.answer ? <Text style={[styles.msg, { fontFamily: fonts.bodyBold, marginTop: 4 }]} testID="my-answer">💬 Respuesta de la tienda: {q.answer}</Text> : <Text style={styles.hint} testID="my-pending">⏳ La tienda todavía no responde.</Text>}
+              </View>
+            ))}
+          </View>
+        )}
         {typing && <View style={[styles.bubble, styles.bot]} testID="typing"><Text style={styles.msg}>Escribiendo…</Text></View>}
         {used === 0 && (
           <View style={{ gap: 8, marginTop: 6 }}>
@@ -94,6 +105,9 @@ const styles = StyleSheet.create({
   msg: { fontFamily: fonts.body, fontSize: 14, color: colors.ink },
   prod: { minHeight: MIN_TOUCH, justifyContent: "center", marginTop: 8, paddingHorizontal: 12, borderRadius: 12, backgroundColor: colors.bone, borderWidth: 1, borderColor: colors.line, borderBottomWidth: 4, borderBottomColor: colors.lineDark },
   prodText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.ink },
+  mine: { backgroundColor: "#fff7e0", borderRadius: 14, padding: 10, marginTop: 10, borderWidth: 1, borderColor: "#e0c97a" },
+  mineTitle: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.ink, marginBottom: 6 },
+  mineItem: { paddingVertical: 6, borderTopWidth: 1, borderTopColor: "#ecdca0" },
   hint: { fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.muted },
   bar: { padding: 10, backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.line },
   left: { fontFamily: fonts.body, fontSize: 11, color: colors.muted, marginBottom: 6 },

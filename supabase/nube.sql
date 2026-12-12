@@ -71,8 +71,11 @@ create table if not exists public.questions (
   reason text not null check (reason in ('sin_respuesta', 'pidio_contacto')),
   status text not null default 'pendiente' check (status in ('pendiente', 'atendida')),
   created_at timestamptz not null default now(),
-  handled_at timestamptz
+  handled_at timestamptz,
+  answer text check (answer is null or char_length(answer) between 1 and 1000)
 );
+-- (para bases que ya tenían la tabla de una versión anterior)
+alter table public.questions add column if not exists answer text check (answer is null or char_length(answer) between 1 and 1000);
 create index if not exists questions_user_idx on public.questions (user_id, created_at desc);
 alter table public.questions enable row level security;
 drop policy if exists "ver preguntas propias o dueño" on public.questions;
@@ -281,6 +284,25 @@ begin
 end;
 $$;
 
+-- SOLO EL DUEÑO: responde a una pregunta. La pregunta pasa a "atendida" y el cliente (y solo él) ve la respuesta.
+create or replace function public.responder_pregunta(p_id bigint, p_answer text)
+returns public.questions
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  res public.questions;
+  txt text := btrim(coalesce(p_answer, ''));
+begin
+  if not public.es_dueno() then raise exception 'Solo el dueño puede hacer esto.'; end if;
+  if char_length(txt) not between 1 and 1000 then raise exception 'La respuesta debe tener entre 1 y 1000 caracteres.'; end if;
+  update public.questions set status = 'atendida', handled_at = now(), answer = txt where id = p_id and status = 'pendiente' returning * into res;
+  if not found then raise exception 'Pregunta no encontrada o ya atendida.'; end if;
+  return res;
+end;
+$$;
+
 -- Solo quien tiene sesión iniciada puede llamar a estas funciones.
 revoke execute on function public.crear_pedido(jsonb, text, text) from public, anon;
 revoke execute on function public.resolver_pago(bigint) from public, anon;
@@ -290,6 +312,7 @@ revoke execute on function public.responder_demora(bigint, text) from public, an
 revoke execute on function public.avisar_cliente(bigint, text) from public, anon;
 revoke execute on function public.crear_pregunta(text, text) from public, anon;
 revoke execute on function public.atender_pregunta(bigint) from public, anon;
+revoke execute on function public.responder_pregunta(bigint, text) from public, anon;
 grant execute on function public.crear_pedido(jsonb, text, text) to authenticated;
 grant execute on function public.resolver_pago(bigint) to authenticated;
 grant execute on function public.reenviar_comprobante(bigint, text) to authenticated;
@@ -298,6 +321,7 @@ grant execute on function public.responder_demora(bigint, text) to authenticated
 grant execute on function public.avisar_cliente(bigint, text) to authenticated;
 grant execute on function public.crear_pregunta(text, text) to authenticated;
 grant execute on function public.atender_pregunta(bigint) to authenticated;
+grant execute on function public.responder_pregunta(bigint, text) to authenticated;
 
 -- ============ Productos de ejemplo (datos FICTICIOS; reemplazar con los de las etiquetas reales) ============
 insert into public.products (id, name, category, emoji, short_description, presentation, servings, serving_size, purpose, audience, nutrition, ingredients, lactose, allergens, usage, warning, price, wholesale_price, wholesale_min_qty) values
@@ -307,3 +331,6 @@ insert into public.products (id, name, category, emoji, short_description, prese
 ('creatina-300g', 'Creatina Monohidrato 300g', 'Creatinas', '⚡', 'Para ganar fuerza y rendimiento en pesas. Sin sabor.', '300 g', 60, '1 cucharada (5 g)', 'Ayuda a mejorar la fuerza y el rendimiento en ejercicios cortos e intensos, como las pesas.', 'Personas que entrenan con pesas o deportes de fuerza. Se toma todos los días, también los de descanso.', '{"calories":0,"protein":0,"carbs":0,"sugar":0,"fat":0}'::jsonb, 'Creatina monohidrato (100 %).', 'Sin lactosa.', 'No contiene alérgenos declarados.', 'Mezcla 1 cucharada (5 g) con agua o tu batido una vez al día. Toma suficiente agua durante el día.', null, 24, 21, 5),
 ('pre-explosivo', 'Pre-entreno Explosivo', 'Pre-entrenos', '🔥', 'Para entrenar con más energía y enfoque. Lleva cafeína.', '300 g', 30, '1 scoop (10 g)', 'Fórmula con cafeína para tener más energía y concentración durante el entrenamiento.', 'Adultos que entrenan y toleran la cafeína. Útil para entrenar en la mañana o en la tarde.', '{"calories":15,"protein":0,"carbs":3,"sugar":0,"fat":0,"caffeineMg":200}'::jsonb, 'Citrulina malato, beta-alanina, cafeína anhidra, taurina, saborizantes, colorante, sucralosa.', 'Sin lactosa.', 'No contiene alérgenos declarados.', 'Mezcla 1 scoop con 250 ml de agua, 20 a 30 minutos antes de entrenar. Empieza con media porción para probar tu tolerancia.', 'Contiene 200 mg de cafeína por porción. No apto para menores de 18 años, embarazadas, personas con problemas del corazón o presión alta. Evítalo después de las 4 pm.', 30, 27, 5)
 on conflict (id) do update set name = excluded.name, category = excluded.category, emoji = excluded.emoji, short_description = excluded.short_description, presentation = excluded.presentation, servings = excluded.servings, serving_size = excluded.serving_size, purpose = excluded.purpose, audience = excluded.audience, nutrition = excluded.nutrition, ingredients = excluded.ingredients, lactose = excluded.lactose, allergens = excluded.allergens, usage = excluded.usage, warning = excluded.warning, price = excluded.price, wholesale_price = excluded.wholesale_price, wholesale_min_qty = excluded.wholesale_min_qty;
+
+-- Le avisa a la API que hay funciones o columnas nuevas.
+notify pgrst, 'reload schema';

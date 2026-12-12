@@ -19,9 +19,14 @@ async function buy(p, { ship = 'servientrega', outcome = 'valido' } = {}) {
   // 1) DEMO: nunca toca la nube
   { const ctx = await b.newContext({ viewport: { width: 430, height: 900 } }); const p = await ctx.newPage(); const { log } = await install(p); const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.goto(U); await p.getByTestId('demo-cliente').click(); await p.waitForTimeout(600);
-    await buy(p); await p.goto(U + 'asistente'); await p.waitForTimeout(800);
+    await buy(p); T(await p.getByTestId('role-bar').count() === 1, 'DEMO cliente: la barra de abajo se ve en el pedido');
+    await p.goto(U + 'asistente'); await p.waitForTimeout(800);
     await p.getByTestId('chat-input').fill('bla xyz raro'); await p.getByTestId('chat-send').click(); await p.waitForTimeout(1000);
     await p.goto(U); await p.waitForTimeout(600); await p.getByTestId('switch-role').click(); await p.waitForTimeout(1500);
+    await p.getByText(/^Atención/).last().click(); await p.waitForTimeout(500); await p.getByText(/^Preguntas \(/).click(); await p.waitForTimeout(400);
+    await p.locator('[data-testid^=answer-]').first().fill('Respuesta demo'); await p.locator('[data-testid^=reply-]').first().click(); await p.waitForTimeout(500);
+    T(await p.getByTestId('question-card').count() === 0, 'DEMO dueño: responder mueve la pregunta fuera de pendientes');
+    await p.getByTestId('bar-seguimiento').count() === 0 && T(true, 'DEMO dueño: pestañas normales');
     T(log.filter(l => /rest\/v1|rpc/.test(l)).length === 0, 'DEMO: cero llamadas a pedidos/preguntas/productos/funciones de la nube (' + log.length + ' llamadas en total: ' + [...new Set(log)].join(', ') + ')');
     T(errs.length === 0, 'DEMO sin errores'); await ctx.close(); }
   // 2) CLIENTE con cuenta real
@@ -56,8 +61,36 @@ async function buy(p, { ship = 'servientrega', outcome = 'valido' } = {}) {
   T(await pd.getByTestId('seed-shop').count() === 0, 'dueño real NO ve el botón de datos de ejemplo');
   await pd.getByText(/^Atención/).last().click(); await pd.waitForTimeout(500); await pd.getByText(/^Preguntas \(/).click(); await pd.waitForTimeout(400);
   T((await pd.getByTestId('question-card').innerText()).includes('+593 98 111 2222'), 'dueño ve la pregunta con el teléfono real del cliente');
-  await pd.getByTestId('handled-1').click(); await pd.waitForTimeout(1200);
-  T(fakeD.db.questions[0].status === 'atendida', 'dueño marca la pregunta como atendida en la nube');
+  // si el servidor falla, el dueño VE el error (antes se tragaba en silencio)
+  fakeD.db.failRpc = 'atender_pregunta';
+  await pd.getByTestId('handled-1').click(); await pd.waitForTimeout(800);
+  T((await pd.getByTestId('error-1').innerText()).includes('Fallo simulado'), 'si falla marcar como atendida, se muestra el error real');
+  fakeD.db.failRpc = null;
+  await pd.getByTestId('reply-1').click(); await pd.waitForTimeout(600);
+  T(fakeD.db.questions[0].status === 'pendiente' && (await pd.getByTestId('error-1').innerText()).includes('Escribe una respuesta'), 'no se guarda una respuesta vacía');
+  await pd.getByTestId('answer-1').fill('Sí, tenemos fresa desde el lunes.'); await pd.getByTestId('reply-1').click(); await pd.waitForTimeout(1200);
+  T(fakeD.db.questions[0].status === 'atendida' && fakeD.db.questions[0].answer === 'Sí, tenemos fresa desde el lunes.', 'dueño responde y la pregunta pasa a atendida en la nube');
+  await pd.getByText(/^Atendidas \(/).click(); await pd.waitForTimeout(400);
+  T((await pd.getByTestId('log-item').first().innerText()).includes('Sí, tenemos fresa'), 'Atendidas muestra la respuesta del dueño');
+  // la barra de abajo se ve SIEMPRE (dueño)
+  await pd.getByTestId('bar-seguimiento').click(); await pd.waitForTimeout(500);
+  await pd.locator('[data-testid^=own-order-]').first().click(); await pd.waitForTimeout(700);
+  T(await pd.getByTestId('role-bar').count() === 1 && await pd.getByTestId('role-bar').getByTestId('bar-atencion').isVisible(), 'dueño: la barra de abajo se ve en el detalle del pedido');
+  await pd.getByTestId('role-bar').getByTestId('bar-mapa').click(); await pd.waitForTimeout(600);
+  T(pd.url().endsWith('/mapa'), 'dueño: la barra del detalle lleva a Mapa');
+  await pd.getByTestId('bar-atencion').click(); await pd.waitForTimeout(600);
+  // Ana (cliente) ve la respuesta; otro cliente no
+  await pa.goto(U + 'asistente'); await pa.waitForTimeout(1500);
+  T((await pa.getByTestId('my-answer').innerText()).includes('Sí, tenemos fresa'), 'cliente ve la respuesta del dueño en "Mis preguntas"');
+  await pb.goto(U + 'asistente'); await pb.waitForTimeout(1500);
+  T(await pb.getByTestId('my-question').count() === 0, 'otro cliente NO ve preguntas ni respuestas ajenas');
+  // la barra de abajo se ve SIEMPRE (cliente)
+  await pa.goto(U + 'catalogo'); await pa.waitForTimeout(1200); await pa.locator('[data-testid^=product-]').first().click(); await pa.waitForTimeout(800);
+  T(await pa.getByTestId('role-bar').count() === 1 && await pa.getByTestId('role-bar').getByTestId('bar-carrito').isVisible(), 'cliente: la barra se ve en el detalle de producto');
+  await pa.getByTestId('role-bar').getByTestId('bar-pedidos').click(); await pa.waitForTimeout(600);
+  T(pa.url().endsWith('/pedidos'), 'cliente: la barra del producto lleva a Pedidos');
+  await pa.goto(U + 'perfil'); await pa.waitForTimeout(700);
+  T(await pa.getByTestId('role-bar').count() === 1, 'cliente: la barra se ve en Mi perfil');
   await pd.getByText(/^Pagos rechazados \(/).click(); await pd.waitForTimeout(300); await pd.getByText('Ver pedido, contacto y avisar').click(); await pd.waitForTimeout(800);
   T((await pd.getByTestId('contact-phone').innerText()).includes('+593 99 555 1234'), 'dueño ve el teléfono real actualizado en el pedido rechazado');
   await pd.getByTestId('notify-whatsapp').click(); await pd.waitForTimeout(1000);

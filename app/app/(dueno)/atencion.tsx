@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { Button } from "../../components/Button";
 import { Chip } from "../../components/Chip";
 import { delayVerdict, orderEstimate } from "../../lib/delay";
@@ -17,7 +17,22 @@ const SECTIONS: Section[] = ["pagos", "preguntas", "demoras", "atendidas"];
 // Solo lo excepcional: lo demás lo resuelve la app sola. Dividido en secciones; lo atendido queda registrado.
 export default function Atencion() {
   const { orders } = useOrders();
-  const { questions, markHandled } = useQuestions();
+  const { questions, markHandled, answerQuestion } = useQuestions();
+  const [drafts, setDrafts] = useState<Record<number, string>>({});
+  const [errors, setErrors] = useState<Record<number, string>>({});
+  const [busy, setBusy] = useState<number | null>(null);
+  // Antes los errores se tragaban en silencio; ahora se muestran con el mensaje real.
+  const run = async (id: number, fn: () => Promise<void>) => {
+    setBusy(id);
+    setErrors((e) => ({ ...e, [id]: "" }));
+    try {
+      await fn();
+    } catch (err) {
+      setErrors((e) => ({ ...e, [id]: err instanceof Error ? err.message : "No se pudo guardar." }));
+    } finally {
+      setBusy(null);
+    }
+  };
   const { seccion } = useLocalSearchParams<{ seccion?: string }>();
   const [section, setSection] = useState<Section>("pagos");
   useEffect(() => {
@@ -30,7 +45,7 @@ export default function Atencion() {
 
   // Registro de lo atendido, del más reciente al más antiguo.
   const log: { key: string; at: string; title: string; detail: string; orderId?: number }[] = [
-    ...questions.filter((q) => q.status === "atendida").map((q) => ({ key: `q${q.id}`, at: q.handledAt ?? q.at, title: "Pregunta atendida", detail: `${q.customer} (${q.phone}): “${q.text}”` })),
+    ...questions.filter((q) => q.status === "atendida").map((q) => ({ key: `q${q.id}`, at: q.handledAt ?? q.at, title: "Pregunta atendida", detail: `${q.customer} (${q.phone}): “${q.text}”${q.answer ? `\nTu respuesta: ${q.answer}` : ""}` })),
     ...orders.filter((o) => o.payment === "verificado" && o.events.some((e) => e.kind === "pago_rechazado")).map((o) => ({ key: `p${o.id}`, at: o.verifiedAt ?? o.createdAt, title: "Pago corregido por el cliente", detail: `#${o.id} · ${o.customer}: subió un comprobante válido`, orderId: o.id })),
     ...orders.filter((o) => o.delayReport?.resolution).map((o) => ({ key: `d${o.id}`, at: o.delayReport!.resolution!.at, title: o.delayReport!.resolution!.outcome === "bonificacion" ? "Demora confirmada: 10% de descuento ofrecido" : "Demora revisada: no hubo demora", detail: `#${o.id} · ${o.customer}: ${delayVerdict(o).text}`, orderId: o.id })),
   ].sort((a, b) => b.at.localeCompare(a.at));
@@ -65,7 +80,10 @@ export default function Atencion() {
             <Text style={styles.q}>“{q.text}”</Text>
             <Text style={styles.phone}>📞 Contactar: {q.phone}</Text>
             <Text style={styles.small}>{formatDateTime(q.at)}</Text>
-            <Button testID={`handled-${q.id}`} label="Marcar como atendida" variant="light" onPress={() => markHandled(q.id).catch(() => {})} style={{ marginTop: 8 }} />
+            <TextInput testID={`answer-${q.id}`} accessibilityLabel="Escribe tu respuesta al cliente" value={drafts[q.id] ?? ""} onChangeText={(t) => setDrafts((d) => ({ ...d, [q.id]: t }))} placeholder="Escribe tu respuesta para el cliente…" placeholderTextColor="#8a8378" multiline maxLength={1000} style={styles.answer} />
+            {!!errors[q.id] && <Text testID={`error-${q.id}`} style={styles.err}>⚠️ {errors[q.id]}</Text>}
+            <Button testID={`reply-${q.id}`} label={busy === q.id ? "Guardando…" : "Enviar respuesta y marcar atendida"} onPress={() => run(q.id, () => answerQuestion(q.id, drafts[q.id] ?? ""))} style={{ marginTop: 8 }} />
+            <Button testID={`handled-${q.id}`} label="Marcar como atendida (sin respuesta escrita)" variant="light" onPress={() => run(q.id, () => markHandled(q.id))} style={{ marginTop: 8 }} />
           </View>
         ))
       )}
@@ -101,5 +119,7 @@ const styles = StyleSheet.create({
   card: { backgroundColor: "#fff", borderRadius: 14, padding: 12, marginTop: 8, borderWidth: 1, borderColor: colors.line, borderLeftWidth: 5, borderLeftColor: "#d0605a" },
   phone: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.ink, marginTop: 6 },
   q: { fontFamily: fonts.body, fontSize: 14, color: colors.ink, marginTop: 4 },
+  answer: { minHeight: 64, marginTop: 8, borderWidth: 1, borderColor: colors.lineDark, borderRadius: 12, padding: 10, backgroundColor: "#fff", fontFamily: fonts.body, fontSize: 14, color: colors.ink, textAlignVertical: "top" },
+  err: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.redDark, marginTop: 6 },
   name: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.ink },
 });

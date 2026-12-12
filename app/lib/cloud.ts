@@ -40,7 +40,7 @@ export function rowToOrder(r: Row, myId: string | undefined, nowMs: number = Dat
 }
 
 export function rowToQuestion(r: Row): Question {
-  return { id: Number(r.id), text: r.text, at: r.created_at, customer: r.customer || "Cliente", phone: r.phone || "", reason: r.reason, status: r.status, handledAt: r.handled_at ?? undefined };
+  return { id: Number(r.id), text: r.text, at: r.created_at, customer: r.customer || "Cliente", phone: r.phone || "", reason: r.reason, status: r.status, handledAt: r.handled_at ?? undefined, answer: r.answer ?? undefined };
 }
 
 export function rowToProduct(r: Row): Product {

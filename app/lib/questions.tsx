@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createContext, ReactNode, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { checkAnswer } from "./answerLogic";
 import { fetchQuestions, rpc } from "./cloud";
 import { useSession } from "./session";
 
@@ -14,12 +15,14 @@ export type Question = {
   reason: "sin_respuesta" | "pidio_contacto";
   status: "pendiente" | "atendida";
   handledAt?: string;
+  answer?: string; // respuesta escrita por el dueño
 };
 
 type State = {
   questions: Question[];
   addQuestion: (q: { text: string; reason: Question["reason"]; customer?: string; phone?: string }) => Promise<void>;
   markHandled: (id: number) => Promise<void>;
+  answerQuestion: (id: number, answer: string) => Promise<void>;
   resetQuestions: () => void;
 };
 
@@ -30,7 +33,6 @@ const Ctx = createContext<State | null>(null);
 export function QuestionsProvider({ children }: { children: ReactNode }) {
   const { session } = useSession();
   const cloud = !!session && !session.demo; // la demo nunca toca la nube
-  const owner = session?.role === "dueno";
   const [questions, setQuestions] = useState<Question[]>([]);
   const dataMode = useRef<"local" | "cloud" | null>(null);
 
@@ -50,16 +52,13 @@ export function QuestionsProvider({ children }: { children: ReactNode }) {
     dataMode.current = null;
     setQuestions([]);
     if (cloud) {
-      if (owner) {
-        // Solo el dueño necesita leer las preguntas (la base de datos igual solo le deja ver las suyas a un cliente).
-        refresh();
-        const poll = setInterval(refresh, POLL_MS);
-        return () => {
-          alive = false;
-          clearInterval(poll);
-        };
-      }
-      return;
+      // El dueño lee todas; a un cliente la base de datos solo le entrega SUS preguntas y respuestas (regla RLS).
+      refresh();
+      const poll = setInterval(refresh, POLL_MS);
+      return () => {
+        alive = false;
+        clearInterval(poll);
+      };
     }
     AsyncStorage.getItem(KEY)
       .then((raw) => {
@@ -73,7 +72,7 @@ export function QuestionsProvider({ children }: { children: ReactNode }) {
     return () => {
       alive = false;
     };
-  }, [cloud, owner, refresh]);
+  }, [cloud, refresh]);
 
   useEffect(() => {
     if (!cloud && dataMode.current === "local") AsyncStorage.setItem(KEY, JSON.stringify(questions)).catch(() => {});
@@ -101,9 +100,23 @@ export function QuestionsProvider({ children }: { children: ReactNode }) {
     },
     [cloud, refresh],
   );
+  const answerQuestion = useCallback(
+    async (id: number, answer: string) => {
+      const bad = checkAnswer(answer);
+      if (bad) throw new Error(bad);
+      const txt = answer.trim();
+      if (cloud) {
+        await rpc("responder_pregunta", { p_id: id, p_answer: txt });
+        await refresh();
+        return;
+      }
+      setQuestions((cur) => cur.map((x) => (x.id === id ? { ...x, status: "atendida", handledAt: new Date().toISOString(), answer: txt } : x)));
+    },
+    [cloud, refresh],
+  );
   const resetQuestions = useCallback(() => setQuestions([]), []);
 
-  return <Ctx.Provider value={{ questions, addQuestion, markHandled, resetQuestions }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ questions, addQuestion, markHandled, answerQuestion, resetQuestions }}>{children}</Ctx.Provider>;
 }
 
 export function useQuestions(): State {

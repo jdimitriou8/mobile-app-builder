@@ -107,5 +107,20 @@ select pg_temp.ok(pg_temp.cuenta('select * from public.questions', :'D'::uuid) =
 select pg_temp.ok(pg_temp.falla('select public.atender_pregunta(1)', :'A'::uuid), 'un cliente NO marca preguntas como atendidas');
 select pg_temp.ok(not pg_temp.falla('select public.atender_pregunta(1)', :'D'::uuid), 'el dueño marca la pregunta como atendida');
 select pg_temp.ok(pg_temp.falla('select public.atender_pregunta(1)', :'D'::uuid), 'no se atiende dos veces');
+-- 10. Respuestas del dueño a las preguntas
+select set_config('request.jwt.claim.sub', :'A', false);
+set local role authenticated;
+select pg_temp.ok((select count(*) from public.crear_pregunta('¿Hacen envíos a Quito?', 'sin_respuesta')) = 1, 'Ana hace otra pregunta');
+reset role;
+select pg_temp.ok(pg_temp.falla($q$select public.responder_pregunta((select max(id) from public.questions), 'Sí, enviamos a todo el país')$q$, :'A'::uuid), 'un cliente NO puede responder preguntas');
+select pg_temp.ok(pg_temp.falla($q$select public.responder_pregunta((select max(id) from public.questions), 'Sí')$q$, :'B'::uuid), 'Beto NO puede responder preguntas');
+select pg_temp.ok(pg_temp.falla($q$select public.responder_pregunta((select max(id) from public.questions), '   ')$q$, :'D'::uuid), 'respuesta vacía rechazada');
+select pg_temp.ok(pg_temp.falla($q$select public.responder_pregunta((select max(id) from public.questions), repeat('x', 1001))$q$, :'D'::uuid), 'respuesta de más de 1000 caracteres rechazada');
+select pg_temp.ok(not pg_temp.falla($q$select public.responder_pregunta((select max(id) from public.questions), 'Sí, enviamos a todo el país')$q$, :'D'::uuid), 'el dueño responde la pregunta');
+select pg_temp.ok((select status from public.questions where id = (select max(id) from public.questions)) = 'atendida', 'la pregunta pasa a atendida');
+select pg_temp.ok(pg_temp.falla($q$select public.responder_pregunta((select max(id) from public.questions), 'otra vez')$q$, :'D'::uuid), 'no se responde dos veces');
+select pg_temp.ok(pg_temp.cuenta($q$select * from public.questions where answer is not null$q$, :'A'::uuid) = 1, 'Ana ve la respuesta del dueño a su pregunta');
+select pg_temp.ok(pg_temp.cuenta($q$select * from public.questions where answer is not null$q$, :'B'::uuid) = 0, 'Beto NO ve respuestas ajenas');
+select pg_temp.ok(pg_temp.falla($q$update public.questions set answer = 'inventada'$q$, :'A'::uuid), 'un cliente NO puede escribir respuestas directo en la tabla');
 rollback;
 \echo 'TODAS LAS PRUEBAS DE SEGURIDAD PASARON'

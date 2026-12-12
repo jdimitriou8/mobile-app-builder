@@ -13,7 +13,7 @@ type BarProps = {
 
 const ICONS: Record<string, string> = { catalogo: "🛍️", carrito: "🛒", pedidos: "📦", asistente: "🤖", flujo: "📊", mapa: "🛰️", atencion: "🔔", seguimiento: "📋" };
 
-function Tab({ label, icon, focused, onPress }: { label: string; icon: string; focused: boolean; onPress: () => void }) {
+export function BarTab({ label, icon, focused, onPress, testID }: { label: string; icon: string; focused: boolean; onPress: () => void; testID?: string }) {
   const scale = useRef(new Animated.Value(1)).current;
   useEffect(() => {
     if (focused) {
@@ -24,6 +24,7 @@ function Tab({ label, icon, focused, onPress }: { label: string; icon: string; f
   return (
     <Animated.View style={{ flex: 1, transform: [{ scale }] }}>
       <Pressable
+        testID={testID}
         accessibilityRole="tab"
         accessibilityState={{ selected: focused }}
         onPress={onPress}
@@ -47,7 +48,7 @@ export function BottomBar({ state, descriptors, emitter, navigateToTab }: BarPro
           const ev = emitter.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
           if (!focused && !ev.defaultPrevented) navigateToTab(route.key);
         };
-        return <Tab key={route.key} label={descriptors[route.key].options.title ?? route.name} icon={ICONS[route.name] ?? "•"} focused={focused} onPress={onPress} />;
+        return <BarTab key={route.key} testID={`bar-${route.name}`} label={descriptors[route.key].options.title ?? route.name} icon={ICONS[route.name] ?? "•"} focused={focused} onPress={onPress} />;
       })}
     </View>
   );
