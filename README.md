@@ -18,6 +18,7 @@ mkdir -p ~/.claude/skills/mobile-app-builder && cp -r skill/* ~/.claude/skills/m
 
 ## Estado del proyecto
 - **Avance 1:** caso de negocio (`docs/caso-de-negocio.pdf`), 16 historias de usuario, boceto clicable (`docs/prototipo/index.html`), arquitectura, skill v1.3, bitácora y evidencias.
+- **App publicada (PWA):** https://jdimitriou8.github.io/mobile-app-builder/ · ficha y distribución: `docs/distribucion.md` · guía para testers: `docs/guia-testers.md` · métricas: `docs/metricas.md`.
 - Avances 2 y 3: la app se construye en `app/` (Expo + Supabase, distribuida como PWA). Cuentas y datos en la nube: `supabase/` y `docs/supabase-nube.md`. Pruebas: `docs/pruebas.md`.
 
 ## Validar el skill
