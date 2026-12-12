@@ -32,3 +32,10 @@ export function formatEventTime(iso: string, ref: string): string {
   const sameDay = a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
   return sameDay ? formatTime(iso) : `${formatDate(iso)}, ${formatTime(iso).slice(0, 5)}`;
 }
+
+// Entrega estimada en español: "el 15 dic 2026" o "entre el 14 dic 2026 y el 15 dic 2026".
+export function formatWindow(from: Date, to: Date): string {
+  const a = formatDate(from.toISOString());
+  const b = formatDate(to.toISOString());
+  return a === b ? `el ${a}` : `entre el ${a} y el ${b}`;
+}

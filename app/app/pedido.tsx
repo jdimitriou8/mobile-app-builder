@@ -1,3 +1,6 @@
+import { DelayPanel } from "../components/DelayPanel";
+import { orderEstimate } from "../lib/delay";
+import { formatWindow } from "../lib/format";
 import { NoticePanel } from "../components/NoticePanel";
 import { OrderTimeline } from "../components/OrderTimeline";
 import { SatelliteMap } from "../components/SatelliteMap";
@@ -42,7 +45,8 @@ export default function Pedido() {
             <View style={[styles.status, order.payment === "verificado" && styles.ok, order.payment === "rechazado" && styles.bad]} accessibilityRole="alert">
               <Text style={styles.statusText} testID="order-status">{orderStatusLabel(order)}</Text>
               <Text style={styles.small}>Pedido hecho el {formatDateTime(order.createdAt)}</Text>
-              <Text style={styles.small} testID="order-shipping">Envío: {SHIPPING[order.shippingMethod].label} · entrega estimada {SHIPPING[order.shippingMethod].estimate}</Text>
+              <Text style={styles.small} testID="order-shipping">Envío: {SHIPPING[order.shippingMethod].label} · {SHIPPING[order.shippingMethod].estimate}</Text>
+              {!order.deliveredAt && order.payment !== "rechazado" && <Text style={styles.small} testID="order-estimate">Entrega estimada: {formatWindow(orderEstimate(order).from, orderEstimate(order).to)}</Text>}
               {order.deliveredAt && order.payment !== "rechazado" && <Text style={styles.small}>Entregado el {formatDateTime(order.deliveredAt)}.</Text>}
               {order.payment === "pendiente" && <Text style={styles.small}>Estamos revisando tu comprobante automáticamente.</Text>}
               {order.payment === "verificado" && !order.deliveredAt && <Text style={styles.small}>Tu pedido avanza solo: no tienes que hacer nada.</Text>}
@@ -78,6 +82,7 @@ export default function Pedido() {
             )}
 
             <Text style={[styles.small, { marginTop: 10 }]}>🎁 {DELAY_PROMISE}</Text>
+            <DelayPanel order={order} owner={session.role === "dueno"} />
             <NoticePanel order={order} owner={session.role === "dueno"} />
 
             <Text style={styles.h2}>Productos</Text>

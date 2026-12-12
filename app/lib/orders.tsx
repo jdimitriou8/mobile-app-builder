@@ -12,6 +12,8 @@ export type Channel = "app" | "correo" | "whatsapp";
 export const CHANNEL_LABEL: Record<Channel, string> = { app: "la app", correo: "correo", whatsapp: "WhatsApp" };
 export type Notice = { at: string; channel: Channel; auto: boolean; kind?: "pago" | "demora" }; // aviso al cliente (simulado)
 
+export type DelayReport = { at: string; simulated: boolean; resolution?: { at: string; outcome: "bonificacion" | "sin_demora" } };
+
 export type OrderItem = { productId: string; name: string; emoji: string; qty: number; unitPrice: number };
 export type Order = {
   id: number;
@@ -28,6 +30,7 @@ export type Order = {
   verifiedAt?: string;
   deliveredAt?: string;
   guide?: string;
+  delayReport?: DelayReport; // el cliente reporta que su pedido se demoró; el dueño lo revisa
   notices?: Notice[]; // avisos enviados al cliente (ej.: pago rechazado)
   events: OrderEvent[]; // historial con hora de cada paso (sirve para reclamos)
 };
@@ -64,6 +67,8 @@ type OrdersState = {
   createOrder: (data: NewOrder) => Order;
   retryPayment: (id: number, outcome: DemoOutcome) => void;
   notifyCustomer: (id: number, channel: Channel, kind?: "pago" | "demora") => void;
+  reportDelay: (id: number, simulated: boolean) => void;
+  resolveDelay: (id: number, outcome: "bonificacion" | "sin_demora") => void;
   addSampleHistory: () => void;
   seedShop: () => void;
   reset: () => void;
@@ -178,6 +183,17 @@ export function OrdersProvider({ children }: { children: ReactNode }) {
     [resolveLater],
   );
 
+  // El cliente reporta una demora; al dueño le llega la notificación en Atención.
+  const reportDelay = useCallback((id: number, simulated: boolean) => {
+    const at = new Date().toISOString();
+    setOrders((cur) => cur.map((o) => (o.id === id && !o.delayReport ? { ...o, delayReport: { at, simulated } } : o)));
+  }, []);
+  // El dueño responde: ofrece bonificación o explica que no hubo demora.
+  const resolveDelay = useCallback((id: number, outcome: "bonificacion" | "sin_demora") => {
+    const at = new Date().toISOString();
+    setOrders((cur) => cur.map((o) => (o.id === id && o.delayReport ? { ...o, delayReport: { ...o.delayReport, resolution: { at, outcome } } } : o)));
+  }, []);
+
   // Solo demo: agrega pedidos de meses anteriores (sin repetir los que ya están).
   const addSampleHistory = useCallback(() => {
     setOrders((cur) => [...cur, ...sampleHistory().filter((s) => !cur.some((o) => o.id === s.id))]);
@@ -195,7 +211,7 @@ export function OrdersProvider({ children }: { children: ReactNode }) {
     setOrders([]);
   }, []);
 
-  return <Ctx.Provider value={{ orders, now, createOrder, retryPayment, notifyCustomer, addSampleHistory, seedShop, reset }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ orders, now, createOrder, retryPayment, notifyCustomer, reportDelay, resolveDelay, addSampleHistory, seedShop, reset }}>{children}</Ctx.Provider>;
 }
 
 export function useOrders(): OrdersState {

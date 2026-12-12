@@ -36,6 +36,7 @@ export function seedShopOrders(now: Date = new Date()): Order[] {
       const verifiedAt = iso(nowMs - (s.verifiedMsAgo ?? 0));
       order = advance({ ...order, payment: "verificado", verifiedAt, events: [...events, { kind: "pago_verificado", at: verifiedAt }] }, nowMs);
     }
+    if (s.id === 2004) order = { ...order, delayReport: { at: iso(nowMs), simulated: true } }; // ejemplo: el cliente reportó demora
     return order;
   });
 }

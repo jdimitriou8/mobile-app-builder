@@ -17,6 +17,7 @@ export default function Flujo() {
   const c = countOrders(orders);
   const verified = orders.filter((o) => o.payment === "verificado");
   const funnel = STAGES.map((s, i) => ({ s, n: verified.filter((o) => stageIndex(o.events) === i).length }));
+  const pendingD = orders.filter((o) => o.delayReport && !o.delayReport.resolution).length;
   const sales = verified.reduce((n, o) => n + o.total, 0);
   const avg = verified.length ? sales / verified.length : 0;
   const rejRate = c.todos ? Math.round((c.rechazados / c.todos) * 100) : 0;
@@ -44,6 +45,9 @@ export default function Flujo() {
       </View>
       <Pressable testID="kpi-Preguntas" accessibilityRole="button" onPress={() => router.navigate({ pathname: "/atencion", params: { seccion: "preguntas" } })} style={({ pressed }) => [styles.kpi, { marginTop: 8, flexGrow: 0, flexBasis: "auto" }, pendingQ > 0 && { borderColor: "#e0a93c" }, pressed && { transform: [{ translateY: 2 }] }]}>
         <Text style={styles.kn}>{pendingQ}</Text><Text style={styles.kl}>Preguntas por responder ›</Text>
+      </Pressable>
+      <Pressable testID="kpi-Demoras" accessibilityRole="button" onPress={() => router.navigate({ pathname: "/atencion", params: { seccion: "demoras" } })} style={({ pressed }) => [styles.kpi, { marginTop: 8, flexGrow: 0, flexBasis: "auto" }, pendingD > 0 && { borderColor: "#e0a93c" }, pressed && { transform: [{ translateY: 2 }] }]}>
+        <Text style={styles.kn}>{pendingD}</Text><Text style={styles.kl}>Demoras reportadas por clientes ›</Text>
       </Pressable>
 
       <Text style={styles.h2}>Estadísticas</Text>

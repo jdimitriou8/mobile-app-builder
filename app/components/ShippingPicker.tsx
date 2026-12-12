@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { colors, fonts, MIN_TOUCH } from "../lib/theme";
-import { DELAY_PROMISE, SHIPPING, SHIPPING_METHODS, ShippingMethod } from "../lib/shipping";
+import { formatWindow } from "../lib/format";
+import { DELAY_PROMISE, estimateWindow, SHIPPING, SHIPPING_METHODS, ShippingMethod } from "../lib/shipping";
 
 // Elige cómo recibir el pedido: Servientrega o repartidor local.
 export function ShippingPicker({ value, onChange }: { value: ShippingMethod; onChange: (m: ShippingMethod) => void }) {
@@ -10,12 +11,13 @@ export function ShippingPicker({ value, onChange }: { value: ShippingMethod; onC
       {SHIPPING_METHODS.map((m) => {
         const s = SHIPPING[m];
         const on = value === m;
+        const w = estimateWindow(m, new Date());
         return (
           <Pressable key={m} testID={`ship-${m}`} accessibilityRole="radio" accessibilityState={{ selected: on }} onPress={() => onChange(m)} style={({ pressed }) => [styles.opt, on && styles.on, pressed && { transform: [{ translateY: 2 }] }]}>
             <View style={[styles.radio, on && styles.radioOn]}>{on && <Text style={styles.tick}>✓</Text>}</View>
             <View style={{ flex: 1 }}>
               <Text style={styles.name}>{s.label}</Text>
-              <Text style={styles.sub}>Entrega estimada: {s.estimate}</Text>
+              <Text style={styles.sub}>{s.estimate} · llegaría {formatWindow(w.from, w.to)}</Text>
             </View>
             <Text style={styles.cost}>${s.cost}</Text>
           </Pressable>

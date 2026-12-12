@@ -10,7 +10,7 @@ import { Button } from "./Button";
 export function NoticePanel({ order, owner }: { order: Order; owner: boolean }) {
   const { notifyCustomer } = useOrders();
   // Los avisos de pago rechazado solo se muestran mientras el pago siga rechazado.
-  const notices = (order.notices ?? []).filter((n) => n.kind === "demora" || order.payment === "rechazado");
+  const notices = order.payment === "rechazado" ? order.notices ?? [] : [];
   const ship = SHIPPING[order.shippingMethod];
   const shipping = order.payment === "verificado"; // en curso o entregado: ya hay envío
   const send = (c: Channel) => notifyCustomer(order.id, c);
@@ -26,17 +26,11 @@ export function NoticePanel({ order, owner }: { order: Order; owner: boolean }) 
         <View style={{ marginTop: 10 }}>
           <Text style={styles.h}>{owner ? "Avisos enviados al cliente" : "Avisos que recibiste"}</Text>
           {notices.map((n, i) => (
-            <Text key={i} style={styles.item} testID="notice-item">🔔 {formatDateTime(n.at)} · por {CHANNEL_LABEL[n.channel]}{n.auto ? " (automático)" : " (enviado por la tienda)"}: {n.kind === "demora" ? "tu pedido se demora más de lo estimado. Como disculpa te damos un 10% de descuento en tu próxima compra (ejemplo)." : "tu pago fue rechazado, sube un comprobante nuevo."}</Text>
+            <Text key={i} style={styles.item} testID="notice-item">🔔 {formatDateTime(n.at)} · por {CHANNEL_LABEL[n.channel]}{n.auto ? " (automático)" : " (enviado por la tienda)"}: tu pago fue rechazado, sube un comprobante nuevo.</Text>
           ))}
         </View>
       )}
 
-      {owner && order.payment === "verificado" && !order.deliveredAt && (
-        <View style={{ marginTop: 10 }}>
-          <Text style={styles.small}>Si este pedido se demora más de {ship.estimate}, avisa al cliente y ofrécele una bonificación:</Text>
-          <Button testID="notify-demora" label="Avisar demora y ofrecer 10% de descuento" variant="light" onPress={() => notifyCustomer(order.id, "whatsapp", "demora")} style={{ marginTop: 8 }} />
-        </View>
-      )}
       {owner && order.payment === "rechazado" && (
         <View style={{ marginTop: 10 }}>
           <Text style={styles.small}>La app ya avisó sola al cliente. Si quieres, puedes insistir por otro canal:</Text>

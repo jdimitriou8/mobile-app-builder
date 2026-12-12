@@ -14,7 +14,7 @@ export default function DuenoLayout() {
   const { clear } = useCart();
   const { reset, orders } = useOrders();
   const { resetQuestions, questions } = useQuestions();
-  const pending = questions.filter((q) => q.status === "pendiente").length + orders.filter((o) => o.payment === "rechazado").length;
+  const pending = questions.filter((q) => q.status === "pendiente").length + orders.filter((o) => o.payment === "rechazado").length + orders.filter((o) => o.delayReport && !o.delayReport.resolution).length;
   const exitDemo = async () => {
     clear();
     reset();

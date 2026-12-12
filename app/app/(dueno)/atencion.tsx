@@ -3,14 +3,16 @@ import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { Button } from "../../components/Button";
 import { Chip } from "../../components/Chip";
+import { delayVerdict, orderEstimate } from "../../lib/delay";
+import { formatWindow } from "../../lib/format";
 import { customerPhone } from "../../lib/contact";
 import { formatDateTime } from "../../lib/format";
 import { CHANNEL_LABEL, useOrders } from "../../lib/orders";
 import { useQuestions } from "../../lib/questions";
 import { colors, fonts } from "../../lib/theme";
 
-type Section = "pagos" | "preguntas" | "atendidas";
-const SECTIONS: Section[] = ["pagos", "preguntas", "atendidas"];
+type Section = "pagos" | "preguntas" | "demoras" | "atendidas";
+const SECTIONS: Section[] = ["pagos", "preguntas", "demoras", "atendidas"];
 
 // Solo lo excepcional: lo demás lo resuelve la app sola. Dividido en secciones; lo atendido queda registrado.
 export default function Atencion() {
@@ -23,16 +25,17 @@ export default function Atencion() {
   }, [seccion]);
 
   const rejected = orders.filter((o) => o.payment === "rechazado");
+  const delays = orders.filter((o) => o.delayReport && !o.delayReport.resolution);
   const pend = questions.filter((q) => q.status === "pendiente");
 
   // Registro de lo atendido, del más reciente al más antiguo.
   const log: { key: string; at: string; title: string; detail: string; orderId?: number }[] = [
     ...questions.filter((q) => q.status === "atendida").map((q) => ({ key: `q${q.id}`, at: q.handledAt ?? q.at, title: "Pregunta atendida", detail: `${q.customer} (${q.phone}): “${q.text}”` })),
     ...orders.filter((o) => o.payment === "verificado" && o.events.some((e) => e.kind === "pago_rechazado")).map((o) => ({ key: `p${o.id}`, at: o.verifiedAt ?? o.createdAt, title: "Pago corregido por el cliente", detail: `#${o.id} · ${o.customer}: subió un comprobante válido`, orderId: o.id })),
-    ...orders.flatMap((o) => (o.notices ?? []).filter((n) => n.kind === "demora").map((n, i) => ({ key: `d${o.id}-${i}`, at: n.at, title: "Bonificación ofrecida por demora", detail: `#${o.id} · ${o.customer}: avisado por ${CHANNEL_LABEL[n.channel]}, 10% de descuento`, orderId: o.id }))),
+    ...orders.filter((o) => o.delayReport?.resolution).map((o) => ({ key: `d${o.id}`, at: o.delayReport!.resolution!.at, title: o.delayReport!.resolution!.outcome === "bonificacion" ? "Demora confirmada: 10% de descuento ofrecido" : "Demora revisada: no hubo demora", detail: `#${o.id} · ${o.customer}: ${delayVerdict(o).text}`, orderId: o.id })),
   ].sort((a, b) => b.at.localeCompare(a.at));
 
-  const label: Record<Section, string> = { pagos: `Pagos rechazados (${rejected.length})`, preguntas: `Preguntas (${pend.length})`, atendidas: `Atendidas (${log.length})` };
+  const label: Record<Section, string> = { pagos: `Pagos rechazados (${rejected.length})`, preguntas: `Preguntas (${pend.length})`, demoras: `Demoras (${delays.length})`, atendidas: `Atendidas (${log.length})` };
 
   return (
     <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: 30 }}>
@@ -63,6 +66,18 @@ export default function Atencion() {
             <Text style={styles.phone}>📞 Contactar: {q.phone}</Text>
             <Text style={styles.small}>{formatDateTime(q.at)}</Text>
             <Button testID={`handled-${q.id}`} label="Marcar como atendida" variant="light" onPress={() => markHandled(q.id)} style={{ marginTop: 8 }} />
+          </View>
+        ))
+      )}
+
+      {section === "demoras" && (
+        delays.length === 0 ? <Text style={styles.small} testID="no-delays">Ningún cliente ha reportado demoras. Cuando lo haga, te llegará aquí con la fecha estimada para que veas si tuvo razón.</Text> : delays.map((o) => (
+          <View key={o.id} style={[styles.card, { borderLeftColor: "#e0a93c" }]} testID="delay-card">
+            <Text style={styles.name}>#{o.id} · {o.customer} reportó demora</Text>
+            <Text style={styles.q}>Entrega estimada: {formatWindow(orderEstimate(o).from, orderEstimate(o).to)}</Text>
+            <Text style={styles.phone}>📞 Contactar al cliente: {customerPhone(o.id)}</Text>
+            <Text style={styles.small}>{delayVerdict(o).text}</Text>
+            <Button label="Ver pedido y responder" variant="light" onPress={() => router.push({ pathname: "/pedido", params: { id: String(o.id) } })} style={{ marginTop: 8 }} />
           </View>
         ))
       )}
