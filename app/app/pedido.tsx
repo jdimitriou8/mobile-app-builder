@@ -6,7 +6,7 @@ import { BackBar } from "../components/BackBar";
 import { Button } from "../components/Button";
 import { Chip } from "../components/Chip";
 import { Notice } from "../components/Notice";
-import { formatDate } from "../lib/format";
+import { formatDateTime } from "../lib/format";
 import { DemoOutcome, orderStatusLabel, useOrders } from "../lib/orders";
 import { useSession } from "../lib/session";
 import { colors, fonts } from "../lib/theme";
@@ -34,8 +34,8 @@ export default function Pedido() {
             <Text style={styles.h1} accessibilityRole="header" testID="order-title">Pedido #{order.id}</Text>
             <View style={[styles.status, order.payment === "verificado" && styles.ok, order.payment === "rechazado" && styles.bad]} accessibilityRole="alert">
               <Text style={styles.statusText} testID="order-status">{orderStatusLabel(order)}</Text>
-              <Text style={styles.small}>Pedido el {formatDate(order.createdAt)}</Text>
-              {order.deliveredAt && order.payment !== "rechazado" && <Text style={styles.small}>Entregado el {formatDate(order.deliveredAt)}.</Text>}
+              <Text style={styles.small}>Pedido hecho el {formatDateTime(order.createdAt)}</Text>
+              {order.deliveredAt && order.payment !== "rechazado" && <Text style={styles.small}>Entregado el {formatDateTime(order.deliveredAt)}.</Text>}
               {order.payment === "pendiente" && <Text style={styles.small}>Estamos revisando tu comprobante automáticamente.</Text>}
               {order.payment === "verificado" && !order.deliveredAt && <Text style={styles.small}>Tu pedido está confirmado. Pronto verás aquí su seguimiento.</Text>}
               {order.payment === "rechazado" && <Text style={styles.small}>El monto del comprobante no coincide con el total. Sube un comprobante nuevo.</Text>}

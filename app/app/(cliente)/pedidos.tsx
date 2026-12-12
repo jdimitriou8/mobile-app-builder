@@ -1,10 +1,10 @@
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Button } from "../../components/Button";
 import { Chip } from "../../components/Chip";
 import { Notice } from "../../components/Notice";
-import { formatDate } from "../../lib/format";
+import { formatDateTime } from "../../lib/format";
 import { countOrders, filterOrders, OrderFilter, orderStatusLabel, useOrders } from "../../lib/orders";
 import { colors, fonts } from "../../lib/theme";
 
@@ -17,6 +17,8 @@ const FILTERS: { key: OrderFilter; label: string; empty: string }[] = [
 
 export default function Pedidos() {
   const { orders, addSampleHistory } = useOrders();
+  // El historial de ejemplo solo se ofrece al abrir /pedidos?demo=1 (para el dueño del proyecto, no para quien prueba).
+  const { demo } = useLocalSearchParams<{ demo?: string }>();
   const [filter, setFilter] = useState<OrderFilter>("en_curso");
   const counts = countOrders(orders);
   const visible = filterOrders(orders, filter);
@@ -40,18 +42,20 @@ export default function Pedidos() {
               <Text style={styles.id}>Pedido #{o.id}</Text>
               <Text style={[styles.tag, orderStatusLabel(o) === "Entregado" && styles.done, o.payment === "verificado" && !o.deliveredAt && styles.ok, o.payment === "rechazado" && styles.bad]}>{orderStatusLabel(o)}</Text>
             </View>
-            <Text style={styles.date}>{formatDate(o.createdAt)}</Text>
+            <Text style={styles.date}>Pedido hecho el {formatDateTime(o.createdAt)}</Text>
             <Text style={styles.muted}>{o.items.map((i) => `${i.name} × ${i.qty}`).join(", ")}</Text>
             <Text style={styles.total}>Total ${o.total}</Text>
           </Pressable>
         ))
       )}
 
+      {demo === "1" && (
       <View style={styles.demo}>
         <Text style={styles.demoTitle}>Solo para la demo</Text>
         <Text style={styles.demoText}>Agrega pedidos de ejemplo de meses anteriores para ver cómo se ve la lista con historial largo.</Text>
         <Button testID="sample-history" label="Cargar historial de ejemplo" variant="light" onPress={addSampleHistory} style={{ marginTop: 8 }} />
       </View>
+      )}
     </ScrollView>
   );
 }

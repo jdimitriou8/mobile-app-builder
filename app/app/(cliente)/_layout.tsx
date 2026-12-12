@@ -3,18 +3,26 @@ import { View } from "react-native";
 import { AppHeader } from "../../components/AppHeader";
 import { BottomBar } from "../../components/BottomBar";
 import { useCart } from "../../lib/cart";
+import { useOrders } from "../../lib/orders";
 import { useSession } from "../../lib/session";
 import { colors } from "../../lib/theme";
 
 export default function ClienteLayout() {
   const { session, loading, signOut } = useSession();
-  const { count } = useCart();
+  const { count, clear } = useCart();
+  const { reset } = useOrders();
+  // Al salir se borra todo lo de la demo: carrito y pedidos.
+  const exitDemo = async () => {
+    clear();
+    reset();
+    await signOut();
+  };
   if (loading) return null;
   if (!session) return <Redirect href="/" />;
 
   return (
     <View style={{ flex: 1 }}>
-      <AppHeader actionLabel={session.demo ? "Salir de la demo" : "Salir"} onAction={signOut} />
+      <AppHeader actionLabel={session.demo ? "Salir de la demo" : "Salir"} onAction={exitDemo} />
       <Tabs tabBar={(props) => <BottomBar {...props} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.bone } }}>
         <Tabs.Screen name="catalogo" options={{ title: "Catálogo" }} />
         <Tabs.Screen name="carrito" options={{ title: count > 0 ? `Carrito (${count})` : "Carrito" }} />

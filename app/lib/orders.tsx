@@ -68,6 +68,7 @@ type OrdersState = {
   createOrder: (data: NewOrder) => Order;
   retryPayment: (id: number, outcome: DemoOutcome) => void;
   addSampleHistory: () => void;
+  reset: () => void;
 };
 
 const KEY = "supplefit.orders";
@@ -145,7 +146,14 @@ export function OrdersProvider({ children }: { children: ReactNode }) {
     setOrders((cur) => [...cur, ...sampleHistory().filter((s) => !cur.some((o) => o.id === s.id))]);
   }, []);
 
-  return <Ctx.Provider value={{ orders, createOrder, retryPayment, addSampleHistory }}>{children}</Ctx.Provider>;
+  // Borra todos los pedidos (al salir de la demo, cada persona empieza de cero).
+  const reset = useCallback(() => {
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+    setOrders([]);
+  }, []);
+
+  return <Ctx.Provider value={{ orders, createOrder, retryPayment, addSampleHistory, reset }}>{children}</Ctx.Provider>;
 }
 
 export function useOrders(): OrdersState {
