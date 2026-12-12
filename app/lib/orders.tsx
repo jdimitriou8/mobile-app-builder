@@ -22,7 +22,7 @@ type NewOrder = Pick<Order, "items" | "subtotal" | "shipping" | "total" | "demoO
 type OrdersState = {
   orders: Order[];
   createOrder: (data: NewOrder) => Order;
-  retryPayment: (id: number) => void;
+  retryPayment: (id: number, outcome: DemoOutcome) => void;
 };
 
 const KEY = "supplefit.orders";
@@ -81,11 +81,11 @@ export function OrdersProvider({ children }: { children: ReactNode }) {
     [orders, resolveLater],
   );
 
-  // Simula subir un comprobante nuevo (válido) tras un rechazo.
+  // Simula subir un comprobante nuevo tras un rechazo; se vuelve a verificar.
   const retryPayment = useCallback(
-    (id: number) => {
-      setOrders((cur) => cur.map((o) => (o.id === id ? { ...o, payment: "pendiente", demoOutcome: "valido" } : o)));
-      resolveLater(id, "valido");
+    (id: number, outcome: DemoOutcome) => {
+      setOrders((cur) => cur.map((o) => (o.id === id ? { ...o, payment: "pendiente", demoOutcome: outcome } : o)));
+      resolveLater(id, outcome);
     },
     [resolveLater],
   );

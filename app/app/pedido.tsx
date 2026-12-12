@@ -1,10 +1,12 @@
 import { Redirect, router, useLocalSearchParams } from "expo-router";
+import { useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { AppHeader } from "../components/AppHeader";
 import { BackBar } from "../components/BackBar";
 import { Button } from "../components/Button";
+import { Chip } from "../components/Chip";
 import { Notice } from "../components/Notice";
-import { statusLabel, useOrders } from "../lib/orders";
+import { DemoOutcome, statusLabel, useOrders } from "../lib/orders";
 import { useSession } from "../lib/session";
 import { colors, fonts } from "../lib/theme";
 
@@ -12,6 +14,9 @@ export default function Pedido() {
   const { session, loading } = useSession();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { orders, retryPayment } = useOrders();
+  const [receipt, setReceipt] = useState(false);
+  const [outcome, setOutcome] = useState<DemoOutcome>("valido");
+  const [error, setError] = useState("");
   if (loading) return null;
   if (!session) return <Redirect href="/" />;
   const order = orders.find((o) => String(o.id) === String(id));
@@ -32,7 +37,22 @@ export default function Pedido() {
               {order.payment === "verificado" && <Text style={styles.small}>Tu pedido está confirmado. Pronto verás aquí su seguimiento.</Text>}
               {order.payment === "rechazado" && <Text style={styles.small}>El monto del comprobante no coincide con el total. Sube un comprobante nuevo.</Text>}
             </View>
-            {order.payment === "rechazado" && <Button testID="retry" label="Subir comprobante nuevo (simulado)" onPress={() => retryPayment(order.id)} />}
+            {order.payment === "rechazado" && (
+              <View style={styles.retry}>
+                <Text style={styles.h2}>Sube un comprobante nuevo</Text>
+                <Text style={styles.small}>Transfiere ${order.total} y adjunta el comprobante. Se verificará otra vez.</Text>
+                <Button testID="attach-retry" label={receipt ? "✓ comprobante_nuevo.jpg adjuntado" : "Adjuntar comprobante nuevo (simulado)"} variant="light" onPress={() => { setReceipt((r) => !r); setError(""); }} style={{ marginTop: 10 }} />
+                <View style={styles.demo}>
+                  <Text style={styles.demoTitle}>Solo para la demo: resultado de la verificación</Text>
+                  <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap", marginTop: 6 }}>
+                    <Chip label="Comprobante válido" selected={outcome === "valido"} onPress={() => setOutcome("valido")} />
+                    <Chip label="Monto no coincide" selected={outcome === "monto_distinto"} onPress={() => setOutcome("monto_distinto")} />
+                  </View>
+                </View>
+                {error ? <Text style={styles.error} accessibilityRole="alert" testID="retry-error">{error}</Text> : null}
+                <Button testID="retry" label="Enviar comprobante" onPress={() => { if (!receipt) { setError("Adjunta el comprobante nuevo para enviarlo."); return; } retryPayment(order.id, outcome); setReceipt(false); setOutcome("valido"); setError(""); }} />
+              </View>
+            )}
 
             <Text style={styles.h2}>Productos</Text>
             {order.items.map((i) => (
@@ -60,6 +80,10 @@ const styles = StyleSheet.create({
   bad: { backgroundColor: "#f1cfcc" },
   statusText: { fontFamily: fonts.title, fontSize: 16, color: colors.ink },
   small: { fontFamily: fonts.body, fontSize: 13, color: colors.inkSoft, marginTop: 4 },
+  retry: { marginTop: 12, backgroundColor: colors.card, borderColor: colors.line, borderWidth: 1, borderRadius: 14, padding: 12 },
+  demo: { marginTop: 12, backgroundColor: "#efe5c9", borderRadius: 10, padding: 10, borderWidth: 1, borderStyle: "dashed", borderColor: "#b39b4d" },
+  demoTitle: { fontFamily: fonts.bodyMedium, fontSize: 12, color: "#4a3f1c" },
+  error: { fontFamily: fonts.bodyMedium, color: colors.redDark, backgroundColor: "#f6e3e0", padding: 10, borderRadius: 10, marginTop: 8 },
   row: { flexDirection: "row", paddingVertical: 4 },
   line: { height: 1, backgroundColor: colors.line, marginVertical: 6 },
 });
