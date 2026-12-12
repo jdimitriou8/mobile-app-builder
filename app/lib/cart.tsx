@@ -1,12 +1,15 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from "react";
 import { clampQty } from "./pricing";
+import { DEFAULT_SHIPPING, ShippingMethod } from "./shipping";
 
 export type CartItem = { productId: string; qty: number };
 
 type CartState = {
   items: CartItem[];
   count: number;
+  shipping: ShippingMethod;
+  setShipping: (m: ShippingMethod) => void;
   add: (productId: string, qty: number) => void;
   setQty: (productId: string, qty: number) => void;
   remove: (productId: string) => void;
@@ -14,11 +17,13 @@ type CartState = {
 };
 
 const KEY = "supplefit.cart";
+const SHIP_KEY = "supplefit.shipping";
 const Ctx = createContext<CartState | null>(null);
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [loaded, setLoaded] = useState(false);
+  const [shipping, setShipping] = useState<ShippingMethod>(DEFAULT_SHIPPING);
 
   useEffect(() => {
     AsyncStorage.getItem(KEY)
@@ -28,6 +33,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
       .catch(() => {})
       .finally(() => setLoaded(true));
   }, []);
+
+  useEffect(() => {
+    AsyncStorage.getItem(SHIP_KEY).then((v) => (v === "servientrega" || v === "local") && setShipping(v)).catch(() => {});
+  }, []);
+  useEffect(() => {
+    if (loaded) AsyncStorage.setItem(SHIP_KEY, shipping).catch(() => {});
+  }, [shipping, loaded]);
 
   useEffect(() => {
     if (loaded) AsyncStorage.setItem(KEY, JSON.stringify(items)).catch(() => {});
@@ -45,7 +57,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const clear = useCallback(() => setItems([]), []);
 
   const count = items.reduce((n, i) => n + i.qty, 0);
-  return <Ctx.Provider value={{ items, count, add, setQty, remove, clear }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ items, count, shipping, setShipping, add, setQty, remove, clear }}>{children}</Ctx.Provider>;
 }
 
 export function useCart(): CartState {

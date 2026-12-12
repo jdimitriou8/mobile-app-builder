@@ -7,6 +7,8 @@ import { Button } from "../components/Button";
 import { Notice } from "../components/Notice";
 import { QtyStepper } from "../components/QtyStepper";
 import { NutritionTable } from "../components/NutritionTable";
+import { ShippingPicker } from "../components/ShippingPicker";
+import { SHIPPING } from "../lib/shipping";
 import { Tag } from "../components/Tag";
 import { useCart } from "../lib/cart";
 import { highlights } from "../lib/products";
@@ -19,7 +21,7 @@ export default function Producto() {
   const { session, loading } = useSession();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { status, retry, byId } = useProducts();
-  const { add } = useCart();
+  const { add, shipping, setShipping } = useCart();
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
 
@@ -66,6 +68,8 @@ export default function Producto() {
               <QtyStepper qty={qty} onChange={(n) => { setQty(n); setAdded(false); }} />
             </View>
             <Text style={styles.total} testID="line-total">Subtotal: ${lineTotal(product, qty)}</Text>
+            <ShippingPicker value={shipping} onChange={(m) => { setShipping(m); setAdded(false); }} />
+            <Text style={styles.total} testID="with-shipping">Con envío: ${lineTotal(product, qty) + SHIPPING[shipping].cost}</Text>
 
             <Button testID="add-to-cart" label="Agregar al carrito" onPress={() => { add(product.id, qty); setAdded(true); }} />
             {added && (

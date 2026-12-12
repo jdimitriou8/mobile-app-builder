@@ -26,6 +26,7 @@ export function OrderTimeline({ order }: { order: Order }) {
             <View style={{ flex: 1, paddingBottom: 12 }}>
               <Text style={[styles.label, !done && !rejectedHere && { color: colors.muted }]}>{rejectedHere ? "Pago rechazado" : s.label}</Text>
               <Text style={styles.time}>{rejectedHere && rejectedAt ? formatEventTime(rejectedAt, order.createdAt) : done && at ? formatEventTime(at, order.createdAt) : "Pendiente"}</Text>
+              {i === 3 && done && order.shippingMethod === "local" && <Text style={styles.guide}>Lo lleva el repartidor local (sin guía)</Text>}
               {i === 3 && order.guide && done && <Text style={styles.guide}>Guía Servientrega (ejemplo): {order.guide}</Text>}
             </View>
           </View>

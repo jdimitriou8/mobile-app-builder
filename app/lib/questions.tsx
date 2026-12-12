@@ -11,6 +11,7 @@ export type Question = {
   phone: string;
   reason: "sin_respuesta" | "pidio_contacto";
   status: "pendiente" | "atendida";
+  handledAt?: string;
 };
 
 type State = {
@@ -40,7 +41,7 @@ export function QuestionsProvider({ children }: { children: ReactNode }) {
   const addQuestion = useCallback((q: Omit<Question, "id" | "at" | "status">) => {
     setQuestions((cur) => [{ ...q, id: Math.max(0, ...cur.map((x) => x.id)) + 1, at: new Date().toISOString(), status: "pendiente" }, ...cur]);
   }, []);
-  const markHandled = useCallback((id: number) => setQuestions((cur) => cur.map((x) => (x.id === id ? { ...x, status: "atendida" } : x))), []);
+  const markHandled = useCallback((id: number) => setQuestions((cur) => cur.map((x) => (x.id === id ? { ...x, status: "atendida", handledAt: new Date().toISOString() } : x))), []);
   const resetQuestions = useCallback(() => setQuestions([]), []);
 
   return <Ctx.Provider value={{ questions, addQuestion, markHandled, resetQuestions }}>{children}</Ctx.Provider>;

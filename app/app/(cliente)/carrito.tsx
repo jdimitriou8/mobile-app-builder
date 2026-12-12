@@ -4,6 +4,8 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-nat
 import { Button } from "../../components/Button";
 import { Chip } from "../../components/Chip";
 import { Notice } from "../../components/Notice";
+import { ShippingPicker } from "../../components/ShippingPicker";
+import { SHIPPING } from "../../lib/shipping";
 import { QtyStepper } from "../../components/QtyStepper";
 import { useCart } from "../../lib/cart";
 import { DemoOutcome, useOrders } from "../../lib/orders";
@@ -12,7 +14,7 @@ import { colors, fonts } from "../../lib/theme";
 import { useProducts } from "../../lib/useProduct";
 
 export default function Carrito() {
-  const { items, setQty, remove, clear } = useCart();
+  const { items, setQty, remove, clear, shipping: method, setShipping } = useCart();
   const { createOrder } = useOrders();
   const { status, retry, byId } = useProducts();
   const [receipt, setReceipt] = useState(false);
@@ -34,7 +36,7 @@ export default function Carrito() {
     const product = byId(i.productId);
     return product ? [{ product, qty: i.qty }] : [];
   });
-  const { subtotal, shipping, total } = cartTotals(lines);
+  const { subtotal, shipping, total } = cartTotals(lines, method);
 
   const confirm = () => {
     if (!receipt) {
@@ -45,6 +47,7 @@ export default function Carrito() {
       items: lines.map((l) => ({ productId: l.product.id, name: l.product.name, emoji: l.product.emoji, qty: l.qty, unitPrice: unitPrice(l.product, l.qty) })),
       subtotal,
       shipping,
+      shippingMethod: method,
       total,
       demoOutcome: outcome,
     });
@@ -74,9 +77,11 @@ export default function Carrito() {
         </View>
       ))}
 
-      <View style={styles.card}>
+      <ShippingPicker value={method} onChange={setShipping} />
+
+      <View style={[styles.card, { marginTop: 8 }]}>
         <View style={styles.row}><Text style={styles.flex}>Subtotal</Text><Text testID="subtotal">${subtotal}</Text></View>
-        <View style={styles.row}><Text style={styles.flex}>Envío (ejemplo)</Text><Text>${shipping}</Text></View>
+        <View style={styles.row}><Text style={styles.flex}>Envío · {SHIPPING[method].label} ({SHIPPING[method].estimate})</Text><Text testID="shipping-cost">${shipping}</Text></View>
         <View style={styles.row}><Text style={[styles.flex, styles.bold]}>Total</Text><Text style={[styles.bold, { color: colors.red }]} testID="total">${total}</Text></View>
       </View>
 

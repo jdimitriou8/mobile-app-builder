@@ -10,6 +10,7 @@ import { Button } from "../components/Button";
 import { Chip } from "../components/Chip";
 import { Notice } from "../components/Notice";
 import { formatDateTime } from "../lib/format";
+import { DELAY_PROMISE, SHIPPING } from "../lib/shipping";
 import { stageIndex } from "../lib/tracking";
 import { DemoOutcome, orderStatusLabel, useOrders } from "../lib/orders";
 import { useSession } from "../lib/session";
@@ -41,6 +42,7 @@ export default function Pedido() {
             <View style={[styles.status, order.payment === "verificado" && styles.ok, order.payment === "rechazado" && styles.bad]} accessibilityRole="alert">
               <Text style={styles.statusText} testID="order-status">{orderStatusLabel(order)}</Text>
               <Text style={styles.small}>Pedido hecho el {formatDateTime(order.createdAt)}</Text>
+              <Text style={styles.small} testID="order-shipping">Envío: {SHIPPING[order.shippingMethod].label} · entrega estimada {SHIPPING[order.shippingMethod].estimate}</Text>
               {order.deliveredAt && order.payment !== "rechazado" && <Text style={styles.small}>Entregado el {formatDateTime(order.deliveredAt)}.</Text>}
               {order.payment === "pendiente" && <Text style={styles.small}>Estamos revisando tu comprobante automáticamente.</Text>}
               {order.payment === "verificado" && !order.deliveredAt && <Text style={styles.small}>Tu pedido avanza solo: no tienes que hacer nada.</Text>}
@@ -75,6 +77,7 @@ export default function Pedido() {
               </View>
             )}
 
+            <Text style={[styles.small, { marginTop: 10 }]}>🎁 {DELAY_PROMISE}</Text>
             <NoticePanel order={order} owner={session.role === "dueno"} />
 
             <Text style={styles.h2}>Productos</Text>
@@ -85,7 +88,7 @@ export default function Pedido() {
               </View>
             ))}
             <View style={styles.line} />
-            <View style={styles.row}><Text style={{ flex: 1, fontFamily: fonts.body }}>Envío (ejemplo)</Text><Text>${order.shipping}</Text></View>
+            <View style={styles.row}><Text style={{ flex: 1, fontFamily: fonts.body }}>Envío · {SHIPPING[order.shippingMethod].label}</Text><Text>${order.shipping}</Text></View>
             <View style={styles.row}><Text style={{ flex: 1, fontFamily: fonts.bodyBold }}>Total</Text><Text style={{ fontFamily: fonts.bodyBold, color: colors.red }}>${order.total}</Text></View>
             {order.mine && session.role === "cliente" && <Button label="Seguir comprando" variant="light" onPress={() => router.dismissTo("/catalogo")} style={{ marginTop: 18 }} />}
           </>

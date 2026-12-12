@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createContext, ReactNode, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { sampleHistory, seedShopOrders } from "./demoData";
+import { DEFAULT_SHIPPING, ShippingMethod } from "./shipping";
 import { advance, OrderEvent, STAGES, stageIndex } from "./tracking";
 
 // Todo SIMULADO: el pago no se cobra ni se verifica con ningún banco real.
@@ -9,7 +10,7 @@ export type DemoOutcome = "valido" | "monto_distinto";
 
 export type Channel = "app" | "correo" | "whatsapp";
 export const CHANNEL_LABEL: Record<Channel, string> = { app: "la app", correo: "correo", whatsapp: "WhatsApp" };
-export type Notice = { at: string; channel: Channel; auto: boolean }; // aviso al cliente (simulado)
+export type Notice = { at: string; channel: Channel; auto: boolean; kind?: "pago" | "demora" }; // aviso al cliente (simulado)
 
 export type OrderItem = { productId: string; name: string; emoji: string; qty: number; unitPrice: number };
 export type Order = {
@@ -19,6 +20,7 @@ export type Order = {
   items: OrderItem[];
   subtotal: number;
   shipping: number;
+  shippingMethod: ShippingMethod;
   total: number;
   payment: PaymentStatus;
   demoOutcome: DemoOutcome;
@@ -54,14 +56,14 @@ export function countOrders(orders: Order[]): Record<OrderFilter, number> {
   };
 }
 
-type NewOrder = Pick<Order, "items" | "subtotal" | "shipping" | "total" | "demoOutcome">;
+type NewOrder = Pick<Order, "items" | "subtotal" | "shipping" | "shippingMethod" | "total" | "demoOutcome">;
 
 type OrdersState = {
   orders: Order[];
   now: number; // reloj de la app (se actualiza cada segundo)
   createOrder: (data: NewOrder) => Order;
   retryPayment: (id: number, outcome: DemoOutcome) => void;
-  notifyCustomer: (id: number, channel: Channel) => void;
+  notifyCustomer: (id: number, channel: Channel, kind?: "pago" | "demora") => void;
   addSampleHistory: () => void;
   seedShop: () => void;
   reset: () => void;
@@ -87,7 +89,7 @@ export function normalizeOrder(raw: Partial<Order> & { id: number; createdAt: st
   const o = raw as Order;
   const events = o.events ?? [{ kind: "recibido" as const, at: o.createdAt }];
   const verifiedAt = o.verifiedAt ?? (o.payment === "verificado" ? o.createdAt : undefined);
-  return { ...o, customer: !o.customer || o.customer === "Tú" ? "Cliente de prueba" : o.customer, mine: o.mine ?? true, events, verifiedAt };
+  return { ...o, shippingMethod: o.shippingMethod ?? DEFAULT_SHIPPING, customer: !o.customer || o.customer === "Tú" ? "Cliente de prueba" : o.customer, mine: o.mine ?? true, events, verifiedAt };
 }
 
 export function OrdersProvider({ children }: { children: ReactNode }) {
@@ -162,9 +164,9 @@ export function OrdersProvider({ children }: { children: ReactNode }) {
   );
 
   // El dueño (o la app) avisa al cliente por un canal; es SIMULADO, no se envía nada real.
-  const notifyCustomer = useCallback((id: number, channel: Channel) => {
+  const notifyCustomer = useCallback((id: number, channel: Channel, kind: "pago" | "demora" = "pago") => {
     const at = new Date().toISOString();
-    setOrders((cur) => cur.map((o) => (o.id === id ? { ...o, notices: [...(o.notices ?? []), { at, channel, auto: false }] } : o)));
+    setOrders((cur) => cur.map((o) => (o.id === id ? { ...o, notices: [...(o.notices ?? []), { at, channel, auto: false, kind }] } : o)));
   }, []);
 
   // Simula subir un comprobante nuevo tras un rechazo; se vuelve a verificar.

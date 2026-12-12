@@ -1,4 +1,5 @@
 import { SHOP_PHONE } from "./contact";
+import { DELAY_PROMISE } from "./shipping";
 import { highlights, Product } from "./products";
 
 // Asistente SIMULADO: responde con reglas sencillas (no usa inteligencia artificial real ni servicios externos).
@@ -68,8 +69,8 @@ export function reply(input: string, products: Product[], lastOrder: OrderInfo):
     if (one) return ok(`${one.name}: ${one.usage}${one.warning ? `\n\n⚠️ ${one.warning}` : ""}`, [one]);
     return ok("Dime de qué producto quieres saber (whey, isolate, mass gainer, creatina o pre-entreno) y te explico cómo tomarlo.");
   }
-  if (has(t, ["envio", "entrega", "demora", "cuanto tarda", "servientrega", "despacho", "domicilio", "repartidor"])) {
-    return ok("Enviamos por Servientrega o con repartidor local en Guayaquil. Cuando tu pago se verifica, el pedido avanza solo: preparando, enviado (con guía), en camino y entregado. El envío de ejemplo cuesta $5.");
+  if (has(t, ["envio", "entrega", "demora", "cuanto tarda", "servientrega", "despacho", "cuando llega", "cuanto se demora", "dias habiles", "demora", "domicilio", "repartidor"])) {
+    return ok(`Tienes dos opciones de envío:\n• Servientrega: $5, entrega estimada 1 a 2 días hábiles.\n• Repartidor local (Guayaquil): $7, entrega estimada 1 día.\nLo eliges al ver el producto o en el carrito, y el total se calcula solo. Cuando tu pago se verifica, el pedido avanza solo: preparando, enviado, en camino y entregado.\n\n${DELAY_PROMISE}`);
   }
   if (has(t, ["pago", "pagar", "transferencia", "comprobante", "deposito", "tarjeta", "efectivo"])) {
     return ok("El pago es por transferencia: haz tu pedido, adjunta el comprobante y lo verificamos automáticamente. Si el monto no coincide, te avisamos para que subas uno nuevo. (En el prototipo la verificación es simulada.)");

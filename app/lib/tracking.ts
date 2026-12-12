@@ -21,6 +21,7 @@ export type Trackable = {
   verifiedAt?: string;
   events: OrderEvent[];
   guide?: string;
+  shippingMethod?: "servientrega" | "local";
   deliveredAt?: string;
 };
 
@@ -63,7 +64,7 @@ export function advance<T extends Trackable>(o: T, nowMs: number): T {
   return {
     ...o,
     events: [...o.events, ...added],
-    guide: due >= 3 && !o.guide ? guideFor(o.id) : o.guide,
+    guide: due >= 3 && !o.guide && o.shippingMethod !== "local" ? guideFor(o.id) : o.guide,
     deliveredAt: due === LAST_STAGE ? added[added.length - 1].at : o.deliveredAt,
   };
 }
