@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { Button } from "../../components/Button";
 import { formatDateTime } from "../../lib/format";
-import { useOrders } from "../../lib/orders";
+import { CHANNEL_LABEL, useOrders } from "../../lib/orders";
 import { colors, fonts } from "../../lib/theme";
 
 // Solo lo excepcional: lo demás lo resuelve la app sola.
@@ -17,8 +17,9 @@ export default function Atencion() {
       {rejected.length === 0 ? <Text style={styles.small} testID="no-rejected">Ninguno por ahora. 🎉</Text> : rejected.map((o) => (
         <View key={o.id} style={styles.card}>
           <Text style={styles.name}>#{o.id} · {o.customer} · ${o.total}</Text>
-          <Text style={styles.small}>{formatDateTime(o.createdAt)} · el monto del comprobante no coincide. El cliente ya fue avisado y puede subir otro.</Text>
-          <Button label="Ver pedido" variant="light" onPress={() => router.push({ pathname: "/pedido", params: { id: String(o.id) } })} style={{ marginTop: 8 }} />
+          <Text style={styles.small}>{formatDateTime(o.createdAt)} · el monto del comprobante no coincide. La app ya avisó al cliente y puede subir otro comprobante.</Text>
+          <Text style={styles.small} testID="notices-count">🔔 Avisos enviados: {(o.notices ?? []).length}{o.notices?.length ? ` (último por ${CHANNEL_LABEL[o.notices[o.notices.length - 1].channel]})` : ""}</Text>
+          <Button label="Ver pedido, contacto y avisar" variant="light" onPress={() => router.push({ pathname: "/pedido", params: { id: String(o.id) } })} style={{ marginTop: 8 }} />
         </View>
       ))}
       <Text style={styles.h2}>Preguntas que el asistente no pudo responder</Text>

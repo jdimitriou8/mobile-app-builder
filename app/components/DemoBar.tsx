@@ -1,13 +1,11 @@
 import { router } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { useOrders } from "../lib/orders";
 import { useSession } from "../lib/session";
 import { colors, fonts, MIN_TOUCH } from "../lib/theme";
 
 // Barra delgada de la demo: permite saltar entre las dos vistas sin perder los datos.
 export function DemoBar() {
   const { session, switchRole } = useSession();
-  const { seedShop } = useOrders();
   if (!session?.demo) return null;
   const owner = session.role === "dueno";
   const go = async () => {
@@ -15,7 +13,6 @@ export function DemoBar() {
       await switchRole("cliente");
       router.replace("/catalogo");
     } else {
-      seedShop();
       await switchRole("dueno");
       router.replace("/flujo");
     }

@@ -7,6 +7,10 @@ import { advance, OrderEvent, STAGES, stageIndex } from "./tracking";
 export type PaymentStatus = "pendiente" | "verificado" | "rechazado";
 export type DemoOutcome = "valido" | "monto_distinto";
 
+export type Channel = "app" | "correo" | "whatsapp";
+export const CHANNEL_LABEL: Record<Channel, string> = { app: "la app", correo: "correo", whatsapp: "WhatsApp" };
+export type Notice = { at: string; channel: Channel; auto: boolean }; // aviso al cliente (simulado)
+
 export type OrderItem = { productId: string; name: string; emoji: string; qty: number; unitPrice: number };
 export type Order = {
   id: number;
@@ -22,6 +26,7 @@ export type Order = {
   verifiedAt?: string;
   deliveredAt?: string;
   guide?: string;
+  notices?: Notice[]; // avisos enviados al cliente (ej.: pago rechazado)
   events: OrderEvent[]; // historial con hora de cada paso (sirve para reclamos)
 };
 
@@ -56,6 +61,7 @@ type OrdersState = {
   now: number; // reloj de la app (se actualiza cada segundo)
   createOrder: (data: NewOrder) => Order;
   retryPayment: (id: number, outcome: DemoOutcome) => void;
+  notifyCustomer: (id: number, channel: Channel) => void;
   addSampleHistory: () => void;
   seedShop: () => void;
   reset: () => void;
@@ -81,7 +87,7 @@ export function normalizeOrder(raw: Partial<Order> & { id: number; createdAt: st
   const o = raw as Order;
   const events = o.events ?? [{ kind: "recibido" as const, at: o.createdAt }];
   const verifiedAt = o.verifiedAt ?? (o.payment === "verificado" ? o.createdAt : undefined);
-  return { ...o, customer: o.customer ?? "Tú", mine: o.mine ?? true, events, verifiedAt };
+  return { ...o, customer: !o.customer || o.customer === "Tú" ? "Cliente de prueba" : o.customer, mine: o.mine ?? true, events, verifiedAt };
 }
 
 export function OrdersProvider({ children }: { children: ReactNode }) {
@@ -99,7 +105,7 @@ export function OrdersProvider({ children }: { children: ReactNode }) {
           if (o.id !== id || o.payment !== "pendiente") return o;
           return outcome === "valido"
             ? { ...o, payment: "verificado", verifiedAt: at, events: [...o.events, { kind: "pago_verificado", at }] }
-            : { ...o, payment: "rechazado", events: [...o.events, { kind: "pago_rechazado", at }] };
+            : { ...o, payment: "rechazado", events: [...o.events, { kind: "pago_rechazado", at }], notices: [...(o.notices ?? []), { at, channel: "app", auto: true }] }; // aviso automático
         }),
       );
     }, VERIFY_DELAY_MS);
@@ -147,13 +153,19 @@ export function OrdersProvider({ children }: { children: ReactNode }) {
     (data: NewOrder): Order => {
       const id = Math.max(FIRST_ID - 1, ...orders.filter((o) => o.mine).map((o) => o.id)) + 1;
       const createdAt = new Date().toISOString();
-      const order: Order = { ...data, id, customer: "Tú", mine: true, payment: "pendiente", createdAt, events: [{ kind: "recibido", at: createdAt }] };
+      const order: Order = { ...data, id, customer: "Cliente de prueba", mine: true, payment: "pendiente", createdAt, events: [{ kind: "recibido", at: createdAt }] };
       setOrders((cur) => [order, ...cur]);
       resolveLater(id, data.demoOutcome);
       return order;
     },
     [orders, resolveLater],
   );
+
+  // El dueño (o la app) avisa al cliente por un canal; es SIMULADO, no se envía nada real.
+  const notifyCustomer = useCallback((id: number, channel: Channel) => {
+    const at = new Date().toISOString();
+    setOrders((cur) => cur.map((o) => (o.id === id ? { ...o, notices: [...(o.notices ?? []), { at, channel, auto: false }] } : o)));
+  }, []);
 
   // Simula subir un comprobante nuevo tras un rechazo; se vuelve a verificar.
   const retryPayment = useCallback(
@@ -181,7 +193,7 @@ export function OrdersProvider({ children }: { children: ReactNode }) {
     setOrders([]);
   }, []);
 
-  return <Ctx.Provider value={{ orders, now, createOrder, retryPayment, addSampleHistory, seedShop, reset }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ orders, now, createOrder, retryPayment, notifyCustomer, addSampleHistory, seedShop, reset }}>{children}</Ctx.Provider>;
 }
 
 export function useOrders(): OrdersState {

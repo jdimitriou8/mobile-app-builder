@@ -2,10 +2,10 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Button } from "../../components/Button";
-import { Chip } from "../../components/Chip";
+import { OrderFilters } from "../../components/OrderFilters";
 import { Notice } from "../../components/Notice";
 import { formatDateTime } from "../../lib/format";
-import { countOrders, filterOrders, OrderFilter, orderStatusLabel, useOrders } from "../../lib/orders";
+import { filterOrders, OrderFilter, orderStatusLabel, useOrders } from "../../lib/orders";
 import { colors, fonts } from "../../lib/theme";
 
 const FILTERS: { key: OrderFilter; label: string; empty: string }[] = [
@@ -21,18 +21,13 @@ export default function Pedidos() {
   // El historial de ejemplo solo se ofrece al abrir /pedidos?demo=1 (para el dueño del proyecto, no para quien prueba).
   const { demo } = useLocalSearchParams<{ demo?: string }>();
   const [filter, setFilter] = useState<OrderFilter>("en_curso");
-  const counts = countOrders(orders);
   const visible = filterOrders(orders, filter);
   const current = FILTERS.find((f) => f.key === filter)!;
 
   return (
     <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: 30 }}>
       <Text style={styles.h1} accessibilityRole="header">Pedidos</Text>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-        {FILTERS.map((f) => (
-          <Chip key={f.key} label={`${f.label} (${counts[f.key]})`} selected={filter === f.key} onPress={() => setFilter(f.key)} />
-        ))}
-      </ScrollView>
+      <OrderFilters orders={orders} value={filter} onChange={setFilter} />
 
       {visible.length === 0 ? (
         <Notice emoji="📦" title={current.empty} text={filter === "en_curso" || filter === "todos" ? "Cuando hagas un pedido, lo verás aquí." : undefined} actionLabel={filter === "en_curso" || filter === "todos" ? "Ver catálogo" : undefined} onAction={() => router.replace("/catalogo")} />

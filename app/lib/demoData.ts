@@ -29,7 +29,7 @@ export function seedShopOrders(now: Date = new Date()): Order[] {
     const events: OrderEvent[] = [{ kind: "recibido", at: iso(createdMs) }];
     let order: Order = { id: s.id, customer: s.customer, mine: false, items: s.items, subtotal, shipping: 5, total: subtotal + 5, payment: "pendiente", demoOutcome: "valido", createdAt: iso(createdMs), events };
     if (s.rejected) {
-      order = { ...order, payment: "rechazado", demoOutcome: "monto_distinto", events: [...events, { kind: "pago_rechazado", at: iso(createdMs + MIN) }] };
+      order = { ...order, payment: "rechazado", demoOutcome: "monto_distinto", events: [...events, { kind: "pago_rechazado", at: iso(createdMs + MIN) }], notices: [{ at: iso(createdMs + MIN), channel: "app", auto: true }] };
     } else {
       const verifiedAt = iso(nowMs - (s.verifiedMsAgo ?? 0));
       order = advance({ ...order, payment: "verificado", verifiedAt, events: [...events, { kind: "pago_verificado", at: verifiedAt }] }, nowMs);
@@ -45,7 +45,7 @@ export function sampleHistory(now: Date = new Date()): Order[] {
     const createdMs = nowMs - days * DAY;
     const subtotal = qty * unit;
     const events: OrderEvent[] = [{ kind: "recibido", at: iso(createdMs) }];
-    const base = { id, customer: "Tú", mine: true, items: [item(name, emoji, qty, unit)], subtotal, shipping: 5, total: subtotal + 5, createdAt: iso(createdMs) };
+    const base = { id, customer: "Cliente de prueba", mine: true, items: [item(name, emoji, qty, unit)], subtotal, shipping: 5, total: subtotal + 5, createdAt: iso(createdMs) };
     if (payment === "rechazado") return { ...base, payment, demoOutcome: "monto_distinto", events: [...events, { kind: "pago_rechazado", at: iso(createdMs + MIN) }] };
     const verifiedAt = iso(createdMs + 2 * MIN);
     const steps = [2 * MIN, 60 * MIN, DAY, DAY + 2 * 60 * MIN, 2 * DAY];

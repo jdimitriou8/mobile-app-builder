@@ -1,3 +1,4 @@
+import { NoticePanel } from "../components/NoticePanel";
 import { OrderTimeline } from "../components/OrderTimeline";
 import { SatelliteMap } from "../components/SatelliteMap";
 import { Redirect, router, useLocalSearchParams } from "expo-router";
@@ -57,7 +58,7 @@ export default function Pedido() {
                 <SatelliteMap orders={[order]} nowMs={now} onlyId={order.id} />
               </>
             )}
-            {order.payment === "rechazado" && order.mine && (
+            {order.payment === "rechazado" && order.mine && session.role === "cliente" && (
               <View style={styles.retry}>
                 <Text style={styles.h2}>Sube un comprobante nuevo</Text>
                 <Text style={styles.small}>Transfiere ${order.total} y adjunta el comprobante. Se verificará otra vez.</Text>
@@ -74,6 +75,8 @@ export default function Pedido() {
               </View>
             )}
 
+            <NoticePanel order={order} owner={session.role === "dueno"} />
+
             <Text style={styles.h2}>Productos</Text>
             {order.items.map((i) => (
               <View key={i.productId} style={styles.row}>
@@ -84,7 +87,7 @@ export default function Pedido() {
             <View style={styles.line} />
             <View style={styles.row}><Text style={{ flex: 1, fontFamily: fonts.body }}>Envío (ejemplo)</Text><Text>${order.shipping}</Text></View>
             <View style={styles.row}><Text style={{ flex: 1, fontFamily: fonts.bodyBold }}>Total</Text><Text style={{ fontFamily: fonts.bodyBold, color: colors.red }}>${order.total}</Text></View>
-            {order.mine && <Button label="Seguir comprando" variant="light" onPress={() => router.dismissTo("/catalogo")} style={{ marginTop: 18 }} />}
+            {order.mine && session.role === "cliente" && <Button label="Seguir comprando" variant="light" onPress={() => router.dismissTo("/catalogo")} style={{ marginTop: 18 }} />}
           </>
         )}
       </ScrollView>

@@ -1,19 +1,36 @@
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
+import { useEffect, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Button } from "../../components/Button";
+import { OrderFilters } from "../../components/OrderFilters";
 import { OrderStageBar } from "../../components/OrderStageBar";
 import { formatDateTime } from "../../lib/format";
-import { filterOrders, orderStatusLabel, useOrders } from "../../lib/orders";
+import { filterOrders, OrderFilter, orderStatusLabel, useOrders } from "../../lib/orders";
 import { colors, fonts, MIN_TOUCH } from "../../lib/theme";
 
-// Solo lectura: el dueño mira, no cambia nada (todo avanza solo).
+const VALID: OrderFilter[] = ["en_curso", "entregados", "rechazados", "todos"];
+
+// Solo lectura: el dueño mira, no cambia nada (todo avanza solo). Se puede abrir con ?filtro=rechazados.
 export default function Seguimiento() {
-  const { orders } = useOrders();
-  const list = filterOrders(orders, "todos");
+  const { orders, seedShop } = useOrders();
+  const { filtro } = useLocalSearchParams<{ filtro?: string }>();
+  const [filter, setFilter] = useState<OrderFilter>("en_curso");
+  useEffect(() => {
+    if (filtro && VALID.includes(filtro as OrderFilter)) setFilter(filtro as OrderFilter);
+  }, [filtro]);
+  const list = filterOrders(orders, filter);
   return (
     <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: 30 }}>
       <Text style={styles.h1} accessibilityRole="header">Seguimiento de pedidos</Text>
       <Text style={styles.small}>Toca un pedido para ver su historial con horas.</Text>
-      {list.length === 0 ? <Text style={styles.small}>Aún no hay pedidos.</Text> : list.map((o) => (
+      <View style={{ height: 10 }} />
+      <OrderFilters orders={orders} value={filter} onChange={setFilter} />
+      {list.length === 0 ? (
+        <View testID="owner-empty">
+          <Text style={styles.small}>No hay pedidos en esta sección.</Text>
+          {orders.length === 0 && <Button testID="seed-shop" label="Cargar pedidos de ejemplo" variant="light" onPress={seedShop} style={{ marginTop: 10 }} />}
+        </View>
+      ) : list.map((o) => (
         <Pressable key={o.id} testID={`own-order-${o.id}`} accessibilityRole="button" onPress={() => router.push({ pathname: "/pedido", params: { id: String(o.id) } })} style={({ pressed }) => [styles.card, pressed && { transform: [{ translateY: 2 }] }]}>
           <View style={{ flexDirection: "row" }}>
             <Text style={styles.name}>#{o.id} · {o.customer}</Text>

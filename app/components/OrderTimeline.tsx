@@ -13,7 +13,7 @@ export function OrderTimeline({ order }: { order: Order }) {
       {STAGES.map((s, i) => {
         const at = stageTime(order, i);
         const done = !!at && (order.payment === "verificado" || i === 0);
-        const isCur = done && i === cur && !order.deliveredAt;
+        const isCur = done && i === cur && !order.deliveredAt && order.payment === "verificado";
         const rejectedHere = order.payment === "rechazado" && i === 1;
         return (
           <View key={s.kind} style={styles.row}>
