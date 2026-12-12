@@ -1,74 +1,28 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createContext, ReactNode, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { fetchOrders, rowToOrder, rpc } from "./cloud";
 import { sampleHistory, seedShopOrders } from "./demoData";
-import { DEFAULT_SHIPPING, ShippingMethod } from "./shipping";
-import { advance, OrderEvent, STAGES, stageIndex } from "./tracking";
+import { Channel, DemoOutcome, normalizeOrder, Order, OrderItem } from "./orderLogic";
+import { useSession } from "./session";
+import { ShippingMethod } from "./shipping";
+import { advance } from "./tracking";
 
-// Todo SIMULADO: el pago no se cobra ni se verifica con ningún banco real.
-export type PaymentStatus = "pendiente" | "verificado" | "rechazado";
-export type DemoOutcome = "valido" | "monto_distinto";
+export * from "./orderLogic";
 
-export type Channel = "app" | "correo" | "whatsapp";
-export const CHANNEL_LABEL: Record<Channel, string> = { app: "la app", correo: "correo", whatsapp: "WhatsApp" };
-export type Notice = { at: string; channel: Channel; auto: boolean; kind?: "pago" | "demora" }; // aviso al cliente (simulado)
-
-export type DelayReport = { at: string; simulated: boolean; resolution?: { at: string; outcome: "bonificacion" | "sin_demora" } };
-
-export type OrderItem = { productId: string; name: string; emoji: string; qty: number; unitPrice: number };
-export type Order = {
-  id: number;
-  customer: string; // "Tú" para los pedidos de quien prueba; nombres inventados para la tienda de ejemplo
-  mine: boolean; // true si lo hizo esta persona como cliente
-  items: OrderItem[];
-  subtotal: number;
-  shipping: number;
-  shippingMethod: ShippingMethod;
-  total: number;
-  payment: PaymentStatus;
-  demoOutcome: DemoOutcome;
-  createdAt: string;
-  verifiedAt?: string;
-  deliveredAt?: string;
-  guide?: string;
-  delayReport?: DelayReport; // el cliente reporta que su pedido se demoró; el dueño lo revisa
-  notices?: Notice[]; // avisos enviados al cliente (ej.: pago rechazado)
-  events: OrderEvent[]; // historial con hora de cada paso (sirve para reclamos)
-};
-
-// Grupos para la lista de pedidos: lo que está en curso, lo ya entregado y lo rechazado.
-export type OrderGroup = "en_curso" | "entregados" | "rechazados";
-export type OrderFilter = OrderGroup | "todos";
-
-export function orderGroup(o: Order): OrderGroup {
-  if (o.payment === "rechazado") return "rechazados";
-  if (o.deliveredAt) return "entregados";
-  return "en_curso";
-}
-
-export function filterOrders(orders: Order[], filter: OrderFilter): Order[] {
-  const list = filter === "todos" ? orders : orders.filter((o) => orderGroup(o) === filter);
-  return [...list].sort((a, b) => b.createdAt.localeCompare(a.createdAt)); // más nuevo primero
-}
-
-export function countOrders(orders: Order[]): Record<OrderFilter, number> {
-  return {
-    todos: orders.length,
-    en_curso: orders.filter((o) => orderGroup(o) === "en_curso").length,
-    entregados: orders.filter((o) => orderGroup(o) === "entregados").length,
-    rechazados: orders.filter((o) => orderGroup(o) === "rechazados").length,
-  };
-}
-
-type NewOrder = Pick<Order, "items" | "subtotal" | "shipping" | "shippingMethod" | "total" | "demoOutcome">;
+// Datos de un pedido nuevo. En la nube solo se usan producto, cantidad y envío: los precios los calcula la base de datos.
+export type NewOrder = { items: OrderItem[]; subtotal: number; shipping: number; shippingMethod: ShippingMethod; total: number; demoOutcome: DemoOutcome };
 
 type OrdersState = {
   orders: Order[];
   now: number; // reloj de la app (se actualiza cada segundo)
-  createOrder: (data: NewOrder) => Order;
-  retryPayment: (id: number, outcome: DemoOutcome) => void;
-  notifyCustomer: (id: number, channel: Channel, kind?: "pago" | "demora") => void;
-  reportDelay: (id: number, simulated: boolean) => void;
-  resolveDelay: (id: number, outcome: "bonificacion" | "sin_demora") => void;
+  cloud: boolean; // true con cuenta real (datos en Supabase); false en modo demostración (datos locales)
+  syncError: boolean; // true si la última sincronización con la nube falló
+  refresh: () => Promise<void>;
+  createOrder: (data: NewOrder) => Promise<Order>;
+  retryPayment: (id: number, outcome: DemoOutcome) => Promise<void>;
+  notifyCustomer: (id: number, channel: Channel) => Promise<void>;
+  reportDelay: (id: number, simulated: boolean) => Promise<void>;
+  resolveDelay: (id: number, outcome: "bonificacion" | "sin_demora") => Promise<void>;
   addSampleHistory: () => void;
   seedShop: () => void;
   reset: () => void;
@@ -76,35 +30,23 @@ type OrdersState = {
 
 const KEY = "supplefit.orders";
 const FIRST_ID = 1050;
-const VERIFY_DELAY_MS = 1500;
+const VERIFY_DELAY_MS = 1500; // verificación de pago SIMULADA
+const POLL_MS = 8000; // cada cuánto se actualizan los datos de la nube
 const Ctx = createContext<OrdersState | null>(null);
 
-export function statusLabel(payment: PaymentStatus): string {
-  return { pendiente: "Verificando pago…", verificado: "Pago verificado", rechazado: "Pago rechazado" }[payment];
-}
-
-// Etiqueta del pedido completo: pago pendiente/rechazado, o la etapa actual del envío.
-export function orderStatusLabel(o: Order): string {
-  if (o.payment === "verificado") return STAGES[stageIndex(o.events)].label;
-  return statusLabel(o.payment);
-}
-
-// Pedidos guardados por versiones anteriores de la app: se completan los campos nuevos.
-export function normalizeOrder(raw: Partial<Order> & { id: number; createdAt: string; payment: PaymentStatus }): Order {
-  const o = raw as Order;
-  const events = o.events ?? [{ kind: "recibido" as const, at: o.createdAt }];
-  const verifiedAt = o.verifiedAt ?? (o.payment === "verificado" ? o.createdAt : undefined);
-  return { ...o, shippingMethod: o.shippingMethod ?? DEFAULT_SHIPPING, customer: !o.customer || o.customer === "Tú" ? "Cliente de prueba" : o.customer, mine: o.mine ?? true, events, verifiedAt };
-}
-
 export function OrdersProvider({ children }: { children: ReactNode }) {
+  const { session } = useSession();
+  const cloud = !!session && !session.demo; // solo una cuenta REAL usa la nube; la demo nunca
+  const userId = session?.id;
   const [orders, setOrders] = useState<Order[]>([]);
-  const [loaded, setLoaded] = useState(false);
   const [now, setNow] = useState(() => Date.now());
+  const [syncError, setSyncError] = useState(false);
+  const dataMode = useRef<"local" | "cloud" | null>(null); // de dónde vienen los pedidos que hay en pantalla
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const scheduled = useRef<Set<number>>(new Set());
 
-  // Verificación automática SIMULADA del comprobante.
-  const resolveLater = useCallback((id: number, outcome: DemoOutcome) => {
+  // ---------- Modo demostración (local) ----------
+  const resolveLocal = useCallback((id: number, outcome: DemoOutcome) => {
     const t = setTimeout(() => {
       const at = new Date().toISOString();
       setOrders((cur) =>
@@ -112,31 +54,78 @@ export function OrdersProvider({ children }: { children: ReactNode }) {
           if (o.id !== id || o.payment !== "pendiente") return o;
           return outcome === "valido"
             ? { ...o, payment: "verificado", verifiedAt: at, events: [...o.events, { kind: "pago_verificado", at }] }
-            : { ...o, payment: "rechazado", events: [...o.events, { kind: "pago_rechazado", at }], notices: [...(o.notices ?? []), { at, channel: "app", auto: true }] }; // aviso automático
+            : { ...o, payment: "rechazado", events: [...o.events, { kind: "pago_rechazado", at }], notices: [...(o.notices ?? []), { at, channel: "app", auto: true }] };
         }),
       );
     }, VERIFY_DELAY_MS);
     timers.current.push(t);
   }, []);
 
+  // ---------- Nube ----------
+  const refresh = useCallback(async () => {
+    if (!cloud) return;
+    try {
+      const list = await fetchOrders(userId);
+      dataMode.current = "cloud";
+      setOrders(list);
+      setSyncError(false);
+      // Verificación de pago SIMULADA: los pedidos propios pendientes se revisan solos (también si se cerró la app).
+      list.filter((o) => o.mine && o.payment === "pendiente" && !scheduled.current.has(o.id)).forEach((o) => {
+        scheduled.current.add(o.id);
+        const t = setTimeout(() => {
+          rpc("resolver_pago", { p_order_id: o.id })
+            .catch(() => {})
+            .finally(() => {
+              scheduled.current.delete(o.id);
+              refresh();
+            });
+        }, VERIFY_DELAY_MS);
+        timers.current.push(t);
+      });
+    } catch {
+      setSyncError(true);
+    }
+  }, [cloud, userId]);
+
+  // Carga inicial y cada vez que cambia el modo (demo ⇄ cuenta real) o la cuenta.
   useEffect(() => {
+    let alive = true;
+    dataMode.current = null; // mientras carga, nada se guarda en el almacenamiento local
+    setOrders([]);
+    setSyncError(false);
+    scheduled.current.clear();
+    if (cloud) {
+      refresh();
+      const poll = setInterval(refresh, POLL_MS);
+      return () => {
+        alive = false;
+        clearInterval(poll);
+        timers.current.forEach(clearTimeout);
+        timers.current = [];
+      };
+    }
     AsyncStorage.getItem(KEY)
       .then((raw) => {
-        if (!raw) return;
-        const saved = (JSON.parse(raw) as Order[]).map(normalizeOrder);
+        if (!alive) return;
+        const saved = raw ? (JSON.parse(raw) as Order[]).map(normalizeOrder) : [];
+        dataMode.current = "local";
         setOrders(saved);
-        // Si la app se cerró mientras se verificaba, se resuelve al volver.
-        saved.filter((o) => o.payment === "pendiente" && o.mine).forEach((o) => resolveLater(o.id, o.demoOutcome));
+        saved.filter((o) => o.payment === "pendiente" && o.mine).forEach((o) => resolveLocal(o.id, o.demoOutcome));
       })
-      .catch(() => {})
-      .finally(() => setLoaded(true));
-    const pending = timers.current;
-    return () => pending.forEach(clearTimeout);
-  }, [resolveLater]);
+      .catch(() => {
+        dataMode.current = "local";
+      });
+    return () => {
+      alive = false;
+      timers.current.forEach(clearTimeout);
+      timers.current = [];
+    };
+  }, [cloud, userId, refresh, resolveLocal]);
 
+  // Solo el modo demostración guarda en el dispositivo; los datos de la nube nunca se copian ahí.
   useEffect(() => {
-    if (loaded) AsyncStorage.setItem(KEY, JSON.stringify(orders)).catch(() => {});
-  }, [orders, loaded]);
+    if (!cloud && dataMode.current === "local") AsyncStorage.setItem(KEY, JSON.stringify(orders)).catch(() => {});
+  }, [orders, cloud]);
 
   // Reloj: cada segundo los pedidos verificados avanzan solos a la etapa que les toca.
   useEffect(() => {
@@ -157,61 +146,97 @@ export function OrdersProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const createOrder = useCallback(
-    (data: NewOrder): Order => {
+    async (data: NewOrder): Promise<Order> => {
+      if (cloud) {
+        const row = await rpc("crear_pedido", { p_items: data.items.map((i) => ({ productId: i.productId, qty: i.qty })), p_shipping: data.shippingMethod, p_outcome: data.demoOutcome });
+        const order = rowToOrder(row as never, userId);
+        await refresh();
+        return order;
+      }
       const id = Math.max(FIRST_ID - 1, ...orders.filter((o) => o.mine).map((o) => o.id)) + 1;
       const createdAt = new Date().toISOString();
       const order: Order = { ...data, id, customer: "Cliente de prueba", mine: true, payment: "pendiente", createdAt, events: [{ kind: "recibido", at: createdAt }] };
       setOrders((cur) => [order, ...cur]);
-      resolveLater(id, data.demoOutcome);
+      resolveLocal(id, data.demoOutcome);
       return order;
     },
-    [orders, resolveLater],
+    [cloud, userId, orders, refresh, resolveLocal],
   );
-
-  // El dueño (o la app) avisa al cliente por un canal; es SIMULADO, no se envía nada real.
-  const notifyCustomer = useCallback((id: number, channel: Channel, kind: "pago" | "demora" = "pago") => {
-    const at = new Date().toISOString();
-    setOrders((cur) => cur.map((o) => (o.id === id ? { ...o, notices: [...(o.notices ?? []), { at, channel, auto: false, kind }] } : o)));
-  }, []);
 
   // Simula subir un comprobante nuevo tras un rechazo; se vuelve a verificar.
   const retryPayment = useCallback(
-    (id: number, outcome: DemoOutcome) => {
+    async (id: number, outcome: DemoOutcome) => {
+      if (cloud) {
+        await rpc("reenviar_comprobante", { p_order_id: id, p_outcome: outcome });
+        await refresh(); // el pedido queda pendiente y se revisa solo
+        return;
+      }
       setOrders((cur) => cur.map((o) => (o.id === id ? { ...o, payment: "pendiente", demoOutcome: outcome } : o)));
-      resolveLater(id, outcome);
+      resolveLocal(id, outcome);
     },
-    [resolveLater],
+    [cloud, refresh, resolveLocal],
+  );
+
+  // El dueño avisa al cliente por un canal (SIMULADO: no se envía ningún mensaje real).
+  const notifyCustomer = useCallback(
+    async (id: number, channel: Channel) => {
+      if (cloud) {
+        await rpc("avisar_cliente", { p_order_id: id, p_channel: channel });
+        await refresh();
+        return;
+      }
+      const at = new Date().toISOString();
+      setOrders((cur) => cur.map((o) => (o.id === id ? { ...o, notices: [...(o.notices ?? []), { at, channel, auto: false, kind: "pago" }] } : o)));
+    },
+    [cloud, refresh],
   );
 
   // El cliente reporta una demora; al dueño le llega la notificación en Atención.
-  const reportDelay = useCallback((id: number, simulated: boolean) => {
-    const at = new Date().toISOString();
-    setOrders((cur) => cur.map((o) => (o.id === id && !o.delayReport ? { ...o, delayReport: { at, simulated } } : o)));
-  }, []);
+  const reportDelay = useCallback(
+    async (id: number, simulated: boolean) => {
+      if (cloud) {
+        await rpc("reportar_demora", { p_order_id: id, p_simulated: simulated });
+        await refresh();
+        return;
+      }
+      const at = new Date().toISOString();
+      setOrders((cur) => cur.map((o) => (o.id === id && !o.delayReport ? { ...o, delayReport: { at, simulated } } : o)));
+    },
+    [cloud, refresh],
+  );
+
   // El dueño responde: ofrece bonificación o explica que no hubo demora.
-  const resolveDelay = useCallback((id: number, outcome: "bonificacion" | "sin_demora") => {
-    const at = new Date().toISOString();
-    setOrders((cur) => cur.map((o) => (o.id === id && o.delayReport ? { ...o, delayReport: { ...o.delayReport, resolution: { at, outcome } } } : o)));
-  }, []);
+  const resolveDelay = useCallback(
+    async (id: number, outcome: "bonificacion" | "sin_demora") => {
+      if (cloud) {
+        await rpc("responder_demora", { p_order_id: id, p_outcome: outcome });
+        await refresh();
+        return;
+      }
+      const at = new Date().toISOString();
+      setOrders((cur) => cur.map((o) => (o.id === id && o.delayReport ? { ...o, delayReport: { ...o.delayReport, resolution: { at, outcome } } } : o)));
+    },
+    [cloud, refresh],
+  );
 
-  // Solo demo: agrega pedidos de meses anteriores (sin repetir los que ya están).
+  // Solo demo: ejemplos de pedidos (en la nube no hacen nada).
   const addSampleHistory = useCallback(() => {
+    if (cloud) return;
     setOrders((cur) => [...cur, ...sampleHistory().filter((s) => !cur.some((o) => o.id === s.id))]);
-  }, []);
-
-  // Demo del dueño: agrega pedidos de otros clientes (inventados), una sola vez.
+  }, [cloud]);
   const seedShop = useCallback(() => {
+    if (cloud) return;
     setOrders((cur) => [...cur, ...seedShopOrders().filter((s) => !cur.some((o) => o.id === s.id))]);
-  }, []);
+  }, [cloud]);
 
-  // Borra todos los pedidos (al salir de la demo, cada persona empieza de cero).
+  // Al salir de la demo se borran los pedidos de ejemplo del dispositivo. Con cuenta real solo se vacía la pantalla (los datos siguen en la nube).
   const reset = useCallback(() => {
     timers.current.forEach(clearTimeout);
     timers.current = [];
     setOrders([]);
   }, []);
 
-  return <Ctx.Provider value={{ orders, now, createOrder, retryPayment, notifyCustomer, reportDelay, resolveDelay, addSampleHistory, seedShop, reset }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ orders, now, cloud, syncError, refresh, createOrder, retryPayment, notifyCustomer, reportDelay, resolveDelay, addSampleHistory, seedShop, reset }}>{children}</Ctx.Provider>;
 }
 
 export function useOrders(): OrdersState {

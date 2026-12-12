@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { SHOP_PHONE, customerPhone } from "../lib/contact";
+import { SHOP_PHONE, contactPhone } from "../lib/contact";
 import { formatDateTime } from "../lib/format";
 import { CHANNEL_LABEL, Channel, Order, useOrders } from "../lib/orders";
 import { SHIPPING } from "../lib/shipping";
@@ -13,11 +14,12 @@ export function NoticePanel({ order, owner }: { order: Order; owner: boolean }) 
   const notices = order.payment === "rechazado" ? order.notices ?? [] : [];
   const ship = SHIPPING[order.shippingMethod];
   const shipping = order.payment === "verificado"; // en curso o entregado: ya hay envío
-  const send = (c: Channel) => notifyCustomer(order.id, c);
+  const [err, setErr] = useState("");
+  const send = (c: Channel) => { setErr(""); notifyCustomer(order.id, c).catch(() => setErr("No pudimos enviar el aviso. Vuelve a intentar.")); };
   return (
     <View style={styles.box} testID="notice-panel">
       <Text style={styles.h}>Contactos</Text>
-      <Text style={styles.phone} testID="contact-phone">📞 {owner ? `Cliente (${order.customer}): ${customerPhone(order.id)}` : `SUPPLEFIT: ${SHOP_PHONE}`}</Text>
+      <Text style={styles.phone} testID="contact-phone">📞 {owner ? `Cliente (${order.customer}): ${contactPhone(order)}` : `SUPPLEFIT: ${SHOP_PHONE}`}</Text>
       {owner && <Text style={styles.phone} testID="contact-owner">📞 Dueño (tú): {SHOP_PHONE}</Text>}
       {shipping && <Text style={styles.phone} testID="contact-servientrega">🚚 {ship.contactLabel}: {ship.phone}</Text>}
       <Text style={styles.small}>Números de ejemplo (prototipo).</Text>
@@ -31,6 +33,7 @@ export function NoticePanel({ order, owner }: { order: Order; owner: boolean }) 
         </View>
       )}
 
+      {err ? <Text style={styles.err} accessibilityRole="alert">{err}</Text> : null}
       {owner && order.payment === "rechazado" && (
         <View style={{ marginTop: 10 }}>
           <Text style={styles.small}>La app ya avisó sola al cliente. Si quieres, puedes insistir por otro canal:</Text>
@@ -48,5 +51,6 @@ const styles = StyleSheet.create({
   h: { fontFamily: fonts.title, fontSize: 15, color: colors.ink },
   phone: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.ink, marginTop: 6 },
   small: { fontFamily: fonts.body, fontSize: 12, color: colors.muted, marginTop: 2 },
+  err: { fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.redDark, marginTop: 8 },
   item: { fontFamily: fonts.body, fontSize: 13, color: colors.ink, marginTop: 6, backgroundColor: "#f6e3e0", padding: 8, borderRadius: 8 },
 });

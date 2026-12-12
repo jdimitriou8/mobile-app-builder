@@ -70,14 +70,14 @@ export default function Pedido() {
                 <Text style={styles.small}>Transfiere ${order.total} y adjunta el comprobante. Se verificará otra vez.</Text>
                 <Button testID="attach-retry" label={receipt ? "✓ comprobante_nuevo.jpg adjuntado" : "Adjuntar comprobante nuevo (simulado)"} variant="light" onPress={() => { setReceipt((r) => !r); setError(""); }} style={{ marginTop: 10 }} />
                 <View style={styles.demo}>
-                  <Text style={styles.demoTitle}>Solo para la demo: resultado de la verificación</Text>
+                  <Text style={styles.demoTitle}>Solo para el prototipo (el pago es simulado): resultado de la verificación</Text>
                   <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap", marginTop: 6 }}>
                     <Chip label="Comprobante válido" selected={outcome === "valido"} onPress={() => setOutcome("valido")} />
                     <Chip label="Monto no coincide" selected={outcome === "monto_distinto"} onPress={() => setOutcome("monto_distinto")} />
                   </View>
                 </View>
                 {error ? <Text style={styles.error} accessibilityRole="alert" testID="retry-error">{error}</Text> : null}
-                <Button testID="retry" label="Enviar comprobante" onPress={() => { if (!receipt) { setError("Adjunta el comprobante nuevo para enviarlo."); return; } retryPayment(order.id, outcome); setReceipt(false); setOutcome("valido"); setError(""); }} />
+                <Button testID="retry" label="Enviar comprobante" onPress={() => { if (!receipt) { setError("Adjunta el comprobante nuevo para enviarlo."); return; } retryPayment(order.id, outcome).then(() => { setReceipt(false); setOutcome("valido"); setError(""); }).catch(() => setError("No pudimos enviar el comprobante. Vuelve a intentar.")); }} />
               </View>
             )}
 

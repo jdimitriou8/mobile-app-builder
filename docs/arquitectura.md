@@ -86,3 +86,12 @@ Cargando, vacío ("Aún no tienes pedidos"), error con "Reintentar" y sin conexi
 1. Stack Expo + Supabase: confirmado.
 2. El dueño usa la misma app con su propia cuenta (rol `dueno`): confirmado.
 3. Los nombres de los estados y sus textos quedan como en el boceto aprobado.
+
+## 9. Actualización (2026-12-12): datos en la nube (Incremento 6)
+- Con **cuenta real** los datos viven en Supabase (`products`, `orders`, `questions`, además de `profiles`); con **"Probar como cliente/dueño"** todo sigue local y ficticio (la demo nunca llama a la base de datos).
+- **Diferencias con el diseño inicial:** los productos del pedido se guardan como una copia en `orders.items` (jsonb) en vez de una tabla `order_items`, para conservar el precio del día; `events` se calcula en la app a partir de `created_at`, `verified_at` y `rejected_at` (las etapas de envío avanzan con la hora del pago verificado); avisos y reporte de demora son columnas jsonb del pedido.
+- **Escritura solo por funciones** (`crear_pedido`, `resolver_pago`, `reenviar_comprobante`, `reportar_demora`, `responder_demora`, `avisar_cliente`, `crear_pregunta`, `atender_pregunta`): revisan quién llama y calculan precios, envío y total en el servidor. Las tablas solo tienen permiso de lectura (RLS: lo propio, o todo si es dueño).
+- La verificación de pago es **simulada** (`resolver_pago` la llama la app del cliente sobre su propio pedido); con pagos reales la haría un servidor.
+- Los datos se actualizan por consulta periódica (cada ~8 s), sin configurar Realtime.
+- Pruebas de estas reglas: `supabase/tests/` y `docs/pruebas.md`.
+

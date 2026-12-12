@@ -3,7 +3,7 @@ import { getSupabase, authMessage } from "./supabase";
 import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from "react";
 
 export type Role = "cliente" | "dueno";
-export type Session = { role: Role; demo: boolean; email?: string; name?: string };
+export type Session = { role: Role; demo: boolean; id?: string; email?: string; name?: string; phone?: string };
 export type AuthResult = { ok: boolean; message?: string; needsConfirm?: boolean };
 
 type SessionState = {
@@ -13,6 +13,7 @@ type SessionState = {
   switchRole: (role: Role) => Promise<void>;
   signIn: (email: string, password: string) => Promise<AuthResult>;
   signUp: (email: string, password: string, name: string) => Promise<AuthResult>;
+  saveProfile: (name: string, phone: string) => Promise<AuthResult>;
   signOut: () => Promise<void>;
 };
 
@@ -25,9 +26,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   // El rol de una cuenta real sale de su perfil en la base de datos (nadie se lo puede cambiar desde la app).
   const loadReal = useCallback(async (userId: string, email: string | undefined): Promise<Session | null> => {
-    const { data, error } = await getSupabase().from("profiles").select("nombre, rol").eq("id", userId).maybeSingle();
+    const { data, error } = await getSupabase().from("profiles").select("nombre, rol, telefono").eq("id", userId).maybeSingle();
     if (error) return null;
-    return { role: data?.rol === "dueno" ? "dueno" : "cliente", demo: false, email, name: data?.nombre || undefined };
+    return { role: data?.rol === "dueno" ? "dueno" : "cliente", demo: false, id: userId, email, name: data?.nombre || undefined, phone: data?.telefono || undefined };
   }, []);
 
   useEffect(() => {
@@ -97,13 +98,23 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }
   }, [loadReal]);
 
+  // Guarda nombre y teléfono del perfil (solo esas columnas están permitidas por la base de datos).
+  const saveProfile = useCallback(async (name: string, phone: string): Promise<AuthResult> => {
+    const id = session?.id;
+    if (!id || session?.demo) return { ok: false, message: "Entra con tu cuenta para guardar tu perfil." };
+    const { error } = await getSupabase().from("profiles").update({ nombre: name.trim(), telefono: phone.trim() }).eq("id", id);
+    if (error) return { ok: false, message: "No pudimos guardar tu perfil. Vuelve a intentar." };
+    setSession((cur) => (cur ? { ...cur, name: name.trim() || undefined, phone: phone.trim() || undefined } : cur));
+    return { ok: true };
+  }, [session?.id, session?.demo]);
+
   const signOut = useCallback(async () => {
     setSession(null);
     await AsyncStorage.removeItem(KEY).catch(() => {});
     await getSupabase().auth.signOut().catch(() => {});
   }, []);
 
-  return <Ctx.Provider value={{ session, loading, startDemo, switchRole, signIn, signUp, signOut }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ session, loading, startDemo, switchRole, signIn, signUp, saveProfile, signOut }}>{children}</Ctx.Provider>;
 }
 
 export function useSession(): SessionState {

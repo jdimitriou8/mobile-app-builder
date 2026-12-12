@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { SyncNotice } from "../../components/SyncNotice";
 import { Button } from "../../components/Button";
 import { OrderFilters } from "../../components/OrderFilters";
 import { Notice } from "../../components/Notice";
@@ -16,7 +17,7 @@ const FILTERS: { key: OrderFilter; label: string; empty: string }[] = [
 ];
 
 export default function Pedidos() {
-  const { orders: all, addSampleHistory } = useOrders();
+  const { orders: all, addSampleHistory, cloud, syncError, refresh } = useOrders();
   const orders = all.filter((o) => o.mine);
   // El historial de ejemplo solo se ofrece al abrir /pedidos?demo=1 (para el dueño del proyecto, no para quien prueba).
   const { demo } = useLocalSearchParams<{ demo?: string }>();
@@ -27,6 +28,7 @@ export default function Pedidos() {
   return (
     <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: 30 }}>
       <Text style={styles.h1} accessibilityRole="header">Pedidos</Text>
+      <SyncNotice error={syncError} onRetry={refresh} />
       <OrderFilters orders={orders} value={filter} onChange={setFilter} />
 
       {visible.length === 0 ? (
@@ -45,7 +47,7 @@ export default function Pedidos() {
         ))
       )}
 
-      {demo === "1" && (
+      {demo === "1" && !cloud && (
       <View style={styles.demo}>
         <Text style={styles.demoTitle}>Solo para la demo</Text>
         <Text style={styles.demoText}>Agrega pedidos de ejemplo de meses anteriores para ver cómo se ve la lista con historial largo.</Text>

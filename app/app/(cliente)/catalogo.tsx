@@ -1,29 +1,15 @@
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Chip } from "../../components/Chip";
 import { Notice } from "../../components/Notice";
 import { ProductCard } from "../../components/ProductCard";
-import { CATEGORIES, filterByCategory, getProducts, Product } from "../../lib/products";
+import { CATEGORIES, filterByCategory } from "../../lib/products";
+import { useProducts } from "../../lib/useProduct";
 import { colors, fonts } from "../../lib/theme";
 
 export default function Catalogo() {
-  const [products, setProducts] = useState<Product[]>([]);
+  const { products, status, retry: load } = useProducts();
   const [category, setCategory] = useState<(typeof CATEGORIES)[number]>("Todos");
-  const [status, setStatus] = useState<"loading" | "error" | "ready">("loading");
-
-  const load = useCallback(async () => {
-    setStatus("loading");
-    try {
-      setProducts(await getProducts());
-      setStatus("ready");
-    } catch {
-      setStatus("error");
-    }
-  }, []);
-
-  useEffect(() => {
-    load();
-  }, [load]);
 
   const visible = filterByCategory(products, category);
 

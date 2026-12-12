@@ -2,20 +2,27 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, fonts, MIN_TOUCH } from "../lib/theme";
 
-type Props = { actionLabel?: string; onAction?: () => void };
+type Props = { actionLabel?: string; onAction?: () => void; secondLabel?: string; onSecond?: () => void };
 
-export function AppHeader({ actionLabel, onAction }: Props) {
+export function AppHeader({ actionLabel, onAction, secondLabel, onSecond }: Props) {
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.bar, { paddingTop: 12 + insets.top }]}>
       <Text style={styles.logo} accessibilityRole="header">
         SUPPLE<Text style={{ color: "#d0605a" }}>FIT</Text>
       </Text>
+      <View style={{ flexDirection: "row", gap: 8 }}>
+      {secondLabel ? (
+        <Pressable testID="header-second" accessibilityRole="button" onPress={onSecond} style={({ pressed }) => [styles.action, pressed && { transform: [{ translateY: 2 }] }]}>
+          <Text style={styles.actionText}>{secondLabel}</Text>
+        </Pressable>
+      ) : null}
       {actionLabel ? (
         <Pressable accessibilityRole="button" onPress={onAction} style={({ pressed }) => [styles.action, pressed && { transform: [{ translateY: 2 }] }]}>
           <Text style={styles.actionText}>{actionLabel}</Text>
         </Pressable>
       ) : null}
+      </View>
     </View>
   );
 }

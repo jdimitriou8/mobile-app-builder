@@ -1,0 +1,11 @@
+# Lecciones aprendidas en pruebas reales (leer antes de la Etapa 4)
+1. **`npx expo install` puede estar bloqueado** por la red del entorno. Instala con `npm install paquete@versión` usando las versiones de `node_modules/expo/bundledNativeModules.json`.
+2. **No crees un `+html.tsx` personalizado** en Expo Router estático: la página se ve pero se pierde el JavaScript. Agrega las etiquetas PWA con un script posterior a la exportación.
+3. **Crea el cliente de Supabase de forma diferida** (en la primera llamada, no al importar el archivo). Al exportar la web, la página se prepara en un servidor sin almacenamiento del navegador y la exportación falla con "window is not defined".
+4. **Si el usuario no activó el acceso automático a la API en Supabase**, las tablas no tienen permisos: escribe `grant` explícitos junto con las reglas RLS. Permite editar solo las columnas necesarias (así nadie se cambia el rol).
+5. **Escribe en la base solo mediante funciones** (security definer) que revisen quién llama y calculen precios y totales en el servidor; no des INSERT/UPDATE directo a los clientes.
+6. **Prueba las reglas RLS de verdad**: levanta un PostgreSQL local, simula los roles `anon`/`authenticated` y `auth.uid()`, y verifica que cada persona solo ve lo suyo. Haz una prueba de "mutación": rompe una regla a propósito y comprueba que alguna prueba falla.
+7. **La demo nunca debe tocar la base real.** Elige el origen de datos por la sesión (demo = local, cuenta real = nube) y prueba que en modo demo no hay llamadas de red a la base.
+8. **Verifica los datos que da el usuario** (por ejemplo, un URL de Supabase que terminaba en `.com` en vez de `.co`) y avísale de la corrección.
+9. **El escáner de secretos marca palabras** como `service_role` aunque estén en comentarios: redacta "clave de administrador".
+10. **Cuando el usuario da feedback tras probar, anota en la bitácora el error del agente** aunque sea pequeño (colores, textos, flujos mal pensados).

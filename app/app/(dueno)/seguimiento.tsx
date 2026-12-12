@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { SyncNotice } from "../../components/SyncNotice";
 import { Button } from "../../components/Button";
 import { OrderFilters } from "../../components/OrderFilters";
 import { OrderStageBar } from "../../components/OrderStageBar";
@@ -12,7 +13,7 @@ const VALID: OrderFilter[] = ["en_curso", "entregados", "rechazados", "todos"];
 
 // Solo lectura: el dueño mira, no cambia nada (todo avanza solo). Se puede abrir con ?filtro=rechazados.
 export default function Seguimiento() {
-  const { orders, seedShop } = useOrders();
+  const { orders, seedShop, cloud, syncError, refresh } = useOrders();
   const { filtro } = useLocalSearchParams<{ filtro?: string }>();
   const [filter, setFilter] = useState<OrderFilter>("en_curso");
   useEffect(() => {
@@ -23,12 +24,13 @@ export default function Seguimiento() {
     <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: 30 }}>
       <Text style={styles.h1} accessibilityRole="header">Seguimiento de pedidos</Text>
       <Text style={styles.small}>Toca un pedido para ver su historial con horas.</Text>
+      <SyncNotice error={syncError} onRetry={refresh} />
       <View style={{ height: 10 }} />
       <OrderFilters orders={orders} value={filter} onChange={setFilter} />
       {list.length === 0 ? (
         <View testID="owner-empty">
           <Text style={styles.small}>No hay pedidos en esta sección.</Text>
-          {orders.length === 0 && <Button testID="seed-shop" label="Cargar pedidos de ejemplo" variant="light" onPress={seedShop} style={{ marginTop: 10 }} />}
+          {orders.length === 0 && !cloud && <Button testID="seed-shop" label="Cargar pedidos de ejemplo" variant="light" onPress={seedShop} style={{ marginTop: 10 }} />}
         </View>
       ) : list.map((o) => (
         <Pressable key={o.id} testID={`own-order-${o.id}`} accessibilityRole="button" onPress={() => router.push({ pathname: "/pedido", params: { id: String(o.id) } })} style={({ pressed }) => [styles.card, pressed && { transform: [{ translateY: 2 }] }]}>

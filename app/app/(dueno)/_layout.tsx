@@ -1,4 +1,4 @@
-import { Redirect, Tabs } from "expo-router";
+import { Redirect, router, Tabs } from "expo-router";
 import { View } from "react-native";
 import { AppHeader } from "../../components/AppHeader";
 import { BottomBar } from "../../components/BottomBar";
@@ -26,7 +26,7 @@ export default function DuenoLayout() {
   if (session.role !== "dueno") return <Redirect href="/catalogo" />;
   return (
     <View style={{ flex: 1 }}>
-      <AppHeader actionLabel={session.demo ? "Salir de la demo" : "Salir"} onAction={exitDemo} />
+      <AppHeader actionLabel={session.demo ? "Salir de la demo" : "Salir"} onAction={exitDemo} secondLabel={session.demo ? undefined : "Mi perfil"} onSecond={() => router.push("/perfil")} />
       <DemoBar />
       <Tabs tabBar={(props) => <BottomBar {...props} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.bone } }}>
         <Tabs.Screen name="flujo" options={{ title: "Flujo" }} />

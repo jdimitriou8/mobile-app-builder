@@ -16,3 +16,10 @@
 ## v1.3 (2026-12-09)
 - Tercera prueba: el skill entrevistó bien, pero habló de costos y de "caso real" demasiado pronto (por ejemplo, advirtió que una IA real puede costar), cuando el estudiante solo quería ver un prototipo.
 - Cambio: la Etapa 0 pregunta el objetivo (prototipo o producto); en modo prototipo los servicios externos se simulan y los costos solo se mencionan cuando una decisión los cambia; la Etapa 3 empieza con un boceto clicable que el usuario valida antes de elegir tecnología.
+
+## v1.4 (2026-12-12)
+- Cuarta prueba real (proyecto SUPPLEFIT, 6 incrementos con Expo + Supabase): el flujo funcionó, pero aparecieron errores evitables que ahora quedan documentados: `expo install` bloqueado por la red, `+html.tsx` que borra el JavaScript, el cliente de Supabase que rompe la exportación web en el servidor, tablas sin permisos cuando no se activa el acceso automático a la API, y el escáner de secretos que marca palabras en comentarios.
+- Cambio: nuevo `references/lecciones-aprendidas.md` (10 lecciones) y la Etapa 4 lo menciona. Se actualiza `dist/mobile-app-builder.zip`.
+- Aprendizaje de proceso: probar las reglas RLS en un PostgreSQL local (con roles simulados y una prueba de "mutación") encontró fallos que una revisión a ojo no vería, y la demo debe separarse de la base real desde el diseño.
+- Aprendizaje de proceso: el usuario no técnico detecta fallos de lógica de negocio al probar (avisos que seguían visibles, quién reporta una demora, datos de ejemplo que aparecían sin pedirlos); conviene mostrar cada incremento publicado y pedir que lo pruebe antes de seguir.
+

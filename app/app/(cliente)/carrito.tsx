@@ -7,6 +7,7 @@ import { Notice } from "../../components/Notice";
 import { ShippingPicker } from "../../components/ShippingPicker";
 import { SHIPPING } from "../../lib/shipping";
 import { QtyStepper } from "../../components/QtyStepper";
+import { useSession } from "../../lib/session";
 import { useCart } from "../../lib/cart";
 import { DemoOutcome, useOrders } from "../../lib/orders";
 import { cartTotals, lineTotal, Line, unitPrice } from "../../lib/pricing";
@@ -20,6 +21,8 @@ export default function Carrito() {
   const [receipt, setReceipt] = useState(false);
   const [outcome, setOutcome] = useState<DemoOutcome>("valido");
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const { session } = useSession();
 
   if (items.length === 0) {
     return (
@@ -38,19 +41,29 @@ export default function Carrito() {
   });
   const { subtotal, shipping, total } = cartTotals(lines, method);
 
-  const confirm = () => {
+  const confirm = async () => {
+    if (busy) return;
     if (!receipt) {
       setError("Adjunta tu comprobante de transferencia para confirmar el pedido.");
       return;
     }
-    const order = createOrder({
+    setBusy(true);
+    let order;
+    try {
+      order = await createOrder({
       items: lines.map((l) => ({ productId: l.product.id, name: l.product.name, emoji: l.product.emoji, qty: l.qty, unitPrice: unitPrice(l.product, l.qty) })),
       subtotal,
       shipping,
       shippingMethod: method,
       total,
       demoOutcome: outcome,
-    });
+      });
+    } catch {
+      setBusy(false);
+      setError("No pudimos crear tu pedido. Revisa tu conexión y vuelve a intentar.");
+      return;
+    }
+    setBusy(false);
     clear();
     setReceipt(false);
     setError("");
@@ -91,7 +104,7 @@ export default function Carrito() {
         <Text style={styles.muted}>Transfiere ${total} y adjunta tu comprobante. Se verifica automáticamente, sin esperar a nadie.</Text>
         <Button testID="attach" label={receipt ? "✓ comprobante_demo.jpg adjuntado" : "Adjuntar comprobante (simulado)"} variant="light" onPress={() => { setReceipt((r) => !r); setError(""); }} style={{ marginTop: 10 }} />
         <View style={styles.demo}>
-          <Text style={styles.demoTitle}>Solo para la demo: resultado de la verificación</Text>
+          <Text style={styles.demoTitle}>Solo para el prototipo (el pago es simulado): resultado de la verificación</Text>
           <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap", marginTop: 6 }}>
             <Chip label="Comprobante válido" selected={outcome === "valido"} onPress={() => setOutcome("valido")} />
             <Chip label="Monto no coincide" selected={outcome === "monto_distinto"} onPress={() => setOutcome("monto_distinto")} />
@@ -99,7 +112,8 @@ export default function Carrito() {
         </View>
       </View>
       {error ? <Text style={styles.error} accessibilityRole="alert" testID="error">{error}</Text> : null}
-      <Button testID="confirm" label="Confirmar pedido" onPress={confirm} />
+      {session && !session.demo && !session.phone ? <Text style={styles.warn}>📞 Agrega tu teléfono en "Mi perfil" para que la tienda pueda contactarte por tu pedido.</Text> : null}
+      <Button testID="confirm" label={busy ? "Un momento…" : "Confirmar pedido"} onPress={confirm} />
     </ScrollView>
   );
 }
@@ -115,6 +129,7 @@ const styles = StyleSheet.create({
   price: { fontFamily: fonts.bodyBold, color: colors.red, fontSize: 16 },
   bold: { fontFamily: fonts.bodyBold, fontSize: 16 },
   error: { fontFamily: fonts.bodyMedium, color: colors.redDark, backgroundColor: "#f6e3e0", padding: 10, borderRadius: 10, marginBottom: 6 },
+  warn: { fontFamily: fonts.bodyMedium, fontSize: 13, color: "#4a3f1c", backgroundColor: "#efe5c9", padding: 10, borderRadius: 10, marginBottom: 8 },
   demo: { marginTop: 12, backgroundColor: "#efe5c9", borderRadius: 10, padding: 10, borderWidth: 1, borderStyle: "dashed", borderColor: "#b39b4d" },
   demoTitle: { fontFamily: fonts.bodyMedium, fontSize: 12, color: "#4a3f1c" },
 });

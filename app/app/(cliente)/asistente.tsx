@@ -3,9 +3,9 @@ import { useEffect, useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, ScrollViewInstance, StyleSheet, Text, TextInput, View } from "react-native";
 import { Button } from "../../components/Button";
 import { MAX_USER_MESSAGES, reply } from "../../lib/assistant";
-import { customerPhone } from "../../lib/contact";
+import { customerPhone, SHOP_PHONE } from "../../lib/contact";
 import { filterOrders, orderStatusLabel, useOrders } from "../../lib/orders";
-import { getProducts, Product } from "../../lib/products";
+import { useProducts } from "../../lib/useProduct";
 import { useQuestions } from "../../lib/questions";
 import { colors, fonts, MIN_TOUCH } from "../../lib/theme";
 
@@ -16,7 +16,7 @@ const WELCOME: Msg = { id: 0, from: "bot", text: "¡Hola! Soy el asistente de SU
 export default function Asistente() {
   const { orders } = useOrders();
   const { addQuestion } = useQuestions();
-  const [products, setProducts] = useState<Product[]>([]);
+  const { products } = useProducts();
   const [msgs, setMsgs] = useState<Msg[]>([WELCOME]);
   const [text, setText] = useState("");
   const [typing, setTyping] = useState(false);
@@ -24,7 +24,6 @@ export default function Asistente() {
   const used = msgs.filter((m) => m.from === "yo").length;
   const left = MAX_USER_MESSAGES - used;
 
-  useEffect(() => { getProducts().then(setProducts).catch(() => {}); }, []);
   useEffect(() => { scroll.current?.scrollToEnd({ animated: true }); }, [msgs, typing]);
 
   const send = (raw: string) => {
@@ -36,7 +35,7 @@ export default function Asistente() {
     setTimeout(() => {
       const mine = filterOrders(orders.filter((o) => o.mine), "todos")[0];
       const r = reply(q, products, mine ? { id: mine.id, status: orderStatusLabel(mine) } : null);
-      if (r.handoff && r.reason) addQuestion({ text: q, customer: "Cliente de prueba", phone: customerPhone(1), reason: r.reason });
+      if (r.handoff && r.reason) addQuestion({ text: q, customer: "Cliente de prueba", phone: customerPhone(1), reason: r.reason }).catch(() => setMsgs((m) => [...m, { id: m.length, from: "bot", text: `⚠️ No pude avisar a la tienda por un problema de conexión. Escríbeles directo al ${SHOP_PHONE} (número de ejemplo).` }]));
       setMsgs((m) => [...m, { id: m.length, from: "bot", text: r.text, productIds: r.productIds }]);
       setTyping(false);
     }, 600);

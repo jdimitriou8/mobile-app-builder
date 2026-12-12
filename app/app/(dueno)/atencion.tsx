@@ -5,7 +5,7 @@ import { Button } from "../../components/Button";
 import { Chip } from "../../components/Chip";
 import { delayVerdict, orderEstimate } from "../../lib/delay";
 import { formatWindow } from "../../lib/format";
-import { customerPhone } from "../../lib/contact";
+import { contactPhone } from "../../lib/contact";
 import { formatDateTime } from "../../lib/format";
 import { CHANNEL_LABEL, useOrders } from "../../lib/orders";
 import { useQuestions } from "../../lib/questions";
@@ -50,7 +50,7 @@ export default function Atencion() {
         rejected.length === 0 ? <Text style={styles.small} testID="no-rejected">Ningún pago rechazado por ahora. 🎉</Text> : rejected.map((o) => (
           <View key={o.id} style={styles.card}>
             <Text style={styles.name}>#{o.id} · {o.customer} · ${o.total}</Text>
-            <Text style={styles.phone}>📞 Contactar al cliente: {customerPhone(o.id)}</Text>
+            <Text style={styles.phone}>📞 Contactar al cliente: {contactPhone(o)}</Text>
             <Text style={styles.small}>{formatDateTime(o.createdAt)} · el monto del comprobante no coincide. La app ya avisó al cliente y puede subir otro comprobante.</Text>
             <Text style={styles.small} testID="notices-count">🔔 Avisos enviados: {(o.notices ?? []).length}{o.notices?.length ? ` (último por ${CHANNEL_LABEL[o.notices[o.notices.length - 1].channel]})` : ""}</Text>
             <Button label="Ver pedido, contacto y avisar" variant="light" onPress={() => router.push({ pathname: "/pedido", params: { id: String(o.id) } })} style={{ marginTop: 8 }} />
@@ -65,7 +65,7 @@ export default function Atencion() {
             <Text style={styles.q}>“{q.text}”</Text>
             <Text style={styles.phone}>📞 Contactar: {q.phone}</Text>
             <Text style={styles.small}>{formatDateTime(q.at)}</Text>
-            <Button testID={`handled-${q.id}`} label="Marcar como atendida" variant="light" onPress={() => markHandled(q.id)} style={{ marginTop: 8 }} />
+            <Button testID={`handled-${q.id}`} label="Marcar como atendida" variant="light" onPress={() => markHandled(q.id).catch(() => {})} style={{ marginTop: 8 }} />
           </View>
         ))
       )}
@@ -75,7 +75,7 @@ export default function Atencion() {
           <View key={o.id} style={[styles.card, { borderLeftColor: "#e0a93c" }]} testID="delay-card">
             <Text style={styles.name}>#{o.id} · {o.customer} reportó demora</Text>
             <Text style={styles.q}>Entrega estimada: {formatWindow(orderEstimate(o).from, orderEstimate(o).to)}</Text>
-            <Text style={styles.phone}>📞 Contactar al cliente: {customerPhone(o.id)}</Text>
+            <Text style={styles.phone}>📞 Contactar al cliente: {contactPhone(o)}</Text>
             <Text style={styles.small}>{delayVerdict(o).text}</Text>
             <Button label="Ver pedido y responder" variant="light" onPress={() => router.push({ pathname: "/pedido", params: { id: String(o.id) } })} style={{ marginTop: 8 }} />
           </View>

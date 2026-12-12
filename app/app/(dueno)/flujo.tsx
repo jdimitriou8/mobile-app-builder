@@ -1,5 +1,6 @@
 import { router } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { SyncNotice } from "../../components/SyncNotice";
 import { Button } from "../../components/Button";
 import { formatEventTime } from "../../lib/format";
 import { countOrders, useOrders } from "../../lib/orders";
@@ -11,7 +12,7 @@ import { colors, fonts } from "../../lib/theme";
 const LABEL: Record<string, string> = { recibido: "recibido", pago_verificado: "pago verificado automáticamente", pago_rechazado: "pago rechazado (cliente avisado)", preparando: "en preparación", enviado: "enviado con guía automática", en_camino: "en camino", entregado: "entregado" };
 
 export default function Flujo() {
-  const { orders, seedShop } = useOrders();
+  const { orders, seedShop, cloud, syncError, refresh } = useOrders();
   const { questions } = useQuestions();
   const pendingQ = questions.filter((q) => q.status === "pendiente").length;
   const c = countOrders(orders);
@@ -29,11 +30,12 @@ export default function Flujo() {
   return (
     <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: 30 }}>
       <Text style={styles.h1} accessibilityRole="header">Así va tu negocio</Text>
+      <SyncNotice error={syncError} onRetry={refresh} />
       <Text style={styles.small}>Todo es automático: tú solo supervisas. Toca un cuadro para ver esos pedidos.</Text>
       {orders.length === 0 && (
         <View style={styles.empty} testID="flow-empty">
-          <Text style={styles.small}>Aún no hay pedidos. Haz un pedido como cliente (arriba: "Ver como cliente") o carga pedidos de ejemplo.</Text>
-          <Button testID="seed-shop" label="Cargar pedidos de ejemplo" variant="light" onPress={seedShop} style={{ marginTop: 8 }} />
+          {cloud ? <Text style={styles.small}>Aún no hay pedidos de clientes.</Text> : <><Text style={styles.small}>Aún no hay pedidos. Haz un pedido como cliente (arriba: "Ver como cliente") o carga pedidos de ejemplo.</Text>
+          <Button testID="seed-shop" label="Cargar pedidos de ejemplo" variant="light" onPress={seedShop} style={{ marginTop: 8 }} /></>}
         </View>
       )}
       <View style={styles.kpis}>
