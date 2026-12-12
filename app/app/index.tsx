@@ -24,6 +24,9 @@ export default function Welcome() {
         <Button testID="demo-dueno" label="Probar como dueño" variant="light" onPress={async () => { await startDemo("dueno"); router.replace("/flujo"); }} style={{ alignSelf: "stretch", marginTop: 16 }} />
         <Text style={styles.small}>Mira cómo ve el negocio el dueño: flujo de pedidos, mapa y avisos.</Text>
 
+        <Button testID="go-login" label="Entrar o crear cuenta" variant="light" onPress={() => router.push("/ingresar")} style={{ alignSelf: "stretch", marginTop: 16 }} />
+        <Text style={styles.small}>Con cuenta tus datos quedan guardados a tu nombre.</Text>
+
         <Link href="/privacidad" style={styles.link} accessibilityRole="link">
           Política de privacidad
         </Link>
