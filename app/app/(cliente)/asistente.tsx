@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
   mineItem: { paddingVertical: 6, borderTopWidth: 1, borderTopColor: "#ecdca0" },
   hint: { fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.muted },
   bar: { paddingTop: 10, paddingHorizontal: 18, backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.line },
-  left: { fontFamily: fonts.body, fontSize: 11, color: colors.muted, marginBottom: 6 },
+  left: { fontFamily: fonts.body, fontSize: 12, lineHeight: 18, color: colors.muted, marginBottom: 8 },
   limit: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.redDark },
   input: { flex: 1, minHeight: MIN_TOUCH, borderWidth: 1, borderColor: colors.lineDark, borderRadius: 12, paddingHorizontal: 12, backgroundColor: "#fff", fontFamily: fonts.body, fontSize: 14, color: colors.ink },
 });

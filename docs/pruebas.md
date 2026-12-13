@@ -50,3 +50,7 @@ Archivo: `app/tests/e2e/nube.e2e.js` (usa `fake-supabase.js`). Resultado de la �
 - Navegador (iPhone 390×844 emulado): la barra flota separada de los bordes, tiene `backdrop-filter: blur`, y el último producto no queda tapado → 35 comprobaciones e2e en total.
 - Límite honesto: aquí no hay un iPhone real; las zonas seguras (`env(safe-area-inset-*)`) valen 0 en el navegador de pruebas. Lo verifica la persona usuaria en su iPhone.
 
+## 8. Hallazgos de prueba con usuarios (compañero, 2026-12-13)
+- Vitest: +2 (envío vs precios, «no sé» registrado) → 39. Navegador: 45 comprobaciones (envío solo en el pago, respuestas del asistente, textos sin cortarse en escritorio 1280 px).
+- Límite honesto: no hay Safari de escritorio aquí; el corte de textos solo se pudo comprobar en Chromium. Debe confirmarlo el compañero.
+

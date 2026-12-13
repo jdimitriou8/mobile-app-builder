@@ -16,6 +16,28 @@ describe("asistente simulado", () => {
     expect(r.text).toMatch(/descuento/);
     expect(r.handoff).toBe(false);
   });
+  it("una pregunta de costo de envío responde con las opciones de envío, NO con la lista de precios de productos", () => {
+    for (const q of ["¿Cuánto cuesta enviar a Pichincha?", "cuanto vale el envio a quito", "¿cuánto cuesta enviarlo a Cuenca?"]) {
+      const r = reply(q, products, null);
+      expect(r.text).toContain("Servientrega");
+      expect(r.text).toContain("Repartidor local");
+      expect(r.text).toContain("$5");
+      expect(r.text).toContain("$7");
+      expect(r.text).toContain("1 a 2 días hábiles");
+      expect(r.text).not.toContain("Whey Protein 2lb");
+      expect(r.productIds).toEqual([]);
+      expect(r.handoff).toBe(false);
+    }
+    expect(reply("cuánto cuesta enviar a Pichincha", products, null).text).toMatch(/solo llega en Guayaquil/);
+    expect(reply("¿cuánto cuesta el whey?", products, null).text).toContain("precios");
+  });
+  it("si no entiende, lo dice claro, contacta a la tienda y lo registra", () => {
+    const r = reply("¿aceptan bitcoin?", products, null);
+    expect(r.text).toContain("No sé responder esa pregunta");
+    expect(r.text).toContain("contactar a la tienda");
+    expect(r.handoff).toBe(true);
+    expect(r.reason).toBe("sin_respuesta");
+  });
   it("recomienda según el objetivo y ofrece botones de producto", () => {
     const r = reply("qué me recomiendas para ganar masa muscular", products, null);
     expect(r.productIds).toEqual(["whey-2lb", "mass-gainer-5lb"]);

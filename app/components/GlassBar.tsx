@@ -23,7 +23,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    height: BAR_HEIGHT,
+    minHeight: BAR_HEIGHT,
     padding: 6,
     borderRadius: 999,
     backgroundColor: "rgba(251,248,242,0.72)",

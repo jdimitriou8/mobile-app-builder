@@ -30,8 +30,8 @@ export function BarTab({ label, icon, focused, onPress, testID }: { label: strin
         onPress={onPress}
         style={({ pressed }) => [styles.tab, focused && styles.tabOn, pressed && styles.pressed]}
       >
-        <Text style={{ fontSize: 19 }}>{icon}</Text>
-        <Text style={[styles.label, focused && styles.labelOn]}>{label}</Text>
+        <Text style={{ fontSize: 19, lineHeight: 24 }}>{icon}</Text>
+        <Text numberOfLines={1} style={[styles.label, focused && styles.labelOn]}>{label}</Text>
       </Pressable>
     </Animated.View>
   );
@@ -55,9 +55,9 @@ export function BottomBar({ state, descriptors, emitter, navigateToTab }: BarPro
 
 const styles = StyleSheet.create({
   // La pestaña activa es una "gota": píldora roja con brillo arriba.
-  tab: { flex: 1, height: 54, borderRadius: 999, alignItems: "center", justifyContent: "center" },
+  tab: { flex: 1, minHeight: 54, paddingHorizontal: 2, paddingVertical: 3, borderRadius: 999, alignItems: "center", justifyContent: "center" },
   tabOn: { backgroundColor: colors.red, borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.35)", shadowColor: colors.redDark, shadowOpacity: 0.45, shadowRadius: 8, shadowOffset: { width: 0, height: 4 } },
   pressed: { opacity: 0.7, transform: [{ scale: 0.95 }] },
-  label: { fontFamily: fonts.bodyMedium, fontSize: 11, color: colors.inkSoft },
+  label: { fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 16, color: colors.inkSoft, textAlign: "center" },
   labelOn: { fontFamily: fonts.bodyBold, color: "#fff" },
 });

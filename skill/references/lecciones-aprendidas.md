@@ -14,3 +14,7 @@
 13. **Barra inferior permanente:** las pantallas que se abren sobre las pestañas pierden la barra. Dibuja una barra por rol en el layout raíz y reserva espacio al final de cada pantalla.
 14. **PWA en iPhone:** Expo exporta el viewport sin `viewport-fit=cover`; agrégalo, usa `apple-mobile-web-app-status-bar-style=black-translucent`, fija `html/body` (que no se desplace la página entera) y pide las zonas seguras con CSS `env(safe-area-inset-*)` en web (la librería de áreas seguras puede devolver 0). Márgenes laterales ≥18 px y barra flotante tipo vidrio (blur) separada de los bordes.
 15. **Un navegador de escritorio no muestra el notch:** simula las zonas seguras con `Emulation.setSafeAreaInsetsOverride` (Chrome/Playwright) y pide al usuario una captura de su iPhone real antes de cerrar el diseño.
+16. **Una decisión por pedido (como el envío) se pide una sola vez**, al final, no por producto. Pide a un compañero que pruebe el flujo completo antes de cerrar.
+17. **En asistentes por reglas, evalúa primero el tema más específico** (envíos) y luego el general (precios); cuando no entienda, debe decirlo claro, contactar a la tienda y registrar la pregunta.
+18. **Textos pequeños:** usa alturas mínimas (no fijas) e interlineado explícito; revisa también en escritorio (Safari) y automatiza una prueba de que ningún texto desborda su caja.
+

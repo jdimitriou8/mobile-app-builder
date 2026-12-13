@@ -8,8 +8,10 @@ async function login(p, email) { await p.goto(U + 'ingresar'); await p.waitForTi
 async function buy(p, { ship = 'servientrega', outcome = 'valido' } = {}) {
   await p.goto(U + 'catalogo'); await p.waitForTimeout(1200);
   await p.getByText('Whey', { exact: false }).first().click(); await p.waitForTimeout(500);
-  await p.getByTestId('ship-' + ship).click(); await p.getByTestId('add-to-cart').click();
+  if (await p.getByTestId('shipping-picker').count() !== 0) { console.log('FALLA el detalle de producto NO debe pedir el envío'); process.exitCode = 1; }
+  await p.getByTestId('add-to-cart').click();
   await p.goto(U + 'carrito'); await p.waitForTimeout(1200);
+  await p.getByTestId('ship-' + ship).click();
   await p.getByTestId('attach').click();
   if (outcome !== 'valido') await p.getByText('Monto no coincide').click();
   await p.getByTestId('confirm').click(); await p.waitForTimeout(3500);
@@ -48,6 +50,25 @@ async function buy(p, { ship = 'servientrega', outcome = 'valido' } = {}) {
     T(logo.y >= 59, 'zona segura: el logo queda debajo del reloj/notch (y=' + Math.round(logo.y) + ')');
     T(bar.y + bar.height <= 844 - 34, 'zona segura: la barra queda encima de la barra de inicio (borde inferior=' + Math.round(bar.y + bar.height) + ')');
     T(await p.evaluate(() => document.documentElement.scrollHeight <= innerHeight), 'la página completa no se desplaza (solo el contenido)'); await ctx.close(); }
+  // Hallazgos de un compañero: envío una sola vez (en el pago), asistente de envíos, textos completos en escritorio
+  { const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } }); const p = await ctx.newPage(); await install(p);
+    await p.goto(U); await p.waitForTimeout(500); await p.getByTestId('demo-cliente').click(); await p.waitForTimeout(1200);
+    await p.getByText('Whey', { exact: false }).first().click(); await p.waitForTimeout(600);
+    T(await p.getByTestId('shipping-picker').count() === 0, 'el detalle de producto ya NO pide el método de envío');
+    await p.getByTestId('add-to-cart').click(); await p.goto(U + 'carrito'); await p.waitForTimeout(1000);
+    T(await p.getByTestId('shipping-picker').count() === 1, 'el envío se elige en el pago (carrito)');
+    await p.getByTestId('ship-local').click(); await p.waitForTimeout(300);
+    T((await p.getByTestId('shipping-cost').innerText()).includes('7'), 'el envío elegido en el pago se aplica a todo el carrito');
+    await p.goto(U + 'asistente'); await p.waitForTimeout(1000);
+    const ask = async (q) => { await p.getByTestId('chat-input').fill(q); await p.getByTestId('chat-send').click(); await p.waitForTimeout(1200); return (await p.getByTestId('msg-bot').last().innerText()); };
+    const a1 = await ask('¿Cuánto cuesta enviar a Pichincha?');
+    T(a1.includes('Servientrega') && a1.includes('Repartidor local') && !a1.includes('Whey'), 'asistente: pregunta de envío → opciones de envío, no lista de productos');
+    const a2 = await ask('¿aceptan bitcoin?');
+    T(a2.includes('No sé responder') && a2.includes('contactar a la tienda'), 'asistente: si no sabe, lo dice y contacta a la tienda');
+    // textos completos (sin cortarse) en escritorio
+    const clipped = await p.evaluate(() => [...document.querySelectorAll('[data-testid=tab-bar] div[dir=auto], [data-testid=left]')].filter((e) => e.offsetParent && (e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1)).map((e) => e.textContent));
+    T(clipped.length === 0, 'textos de la barra y del contador de mensajes completos en escritorio (cortados: ' + clipped.join('|') + ')');
+    T(/Te quedan 10 mensajes/.test(await p.getByTestId('left').innerText()), 'el contador de mensajes se lee completo'); await ctx.close(); }
   // 2) CLIENTE con cuenta real
   const ctxA = await b.newContext({ viewport: { width: 430, height: 900 } }); const pa = await ctxA.newPage(); const fake = await install(pa); const errsA = []; pa.on('pageerror', e => errsA.push(e.message));
   await login(pa, 'cli@x.com');

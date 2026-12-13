@@ -18,6 +18,9 @@ export type OrderInfo = { id: number; status: string } | null;
 export function normalize(s: string): string {
   return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
 }
+// Preguntas sobre envíos: se revisan ANTES que los precios ("cuánto cuesta enviar..." no es una pregunta por productos).
+export const SHIPPING_WORDS = ["envio", "enviar", "enviarlo", "enviarme", "envian", "envien", "mandar", "mandan", "entrega", "entregan", "demora", "cuanto tarda", "cuanto se demora", "servientrega", "despacho", "cuando llega", "dias habiles", "domicilio", "repartidor", "delivery", "flete"];
+const OTHER_PLACES = ["pichincha", "quito", "cuenca", "manta", "loja", "ambato", "machala", "provincia", "sierra", "oriente", "galapagos", "otra ciudad"];
 const has = (t: string, words: string[]) => words.some((w) => t.includes(w));
 
 const KEYS: Record<string, string[]> = {
@@ -57,6 +60,11 @@ export function reply(input: string, products: Product[], lastOrder: OrderInfo):
       ? ok(`Tu pedido #${lastOrder.id} está: ${lastOrder.status}. Puedes ver el detalle y el mapa en la pestaña Pedidos.`)
       : ok("Aún no tienes pedidos. Cuando hagas uno, aquí podré decirte por dónde va.");
   }
+  if (has(t, SHIPPING_WORDS)) {
+    const outside = OTHER_PLACES.some((w) => t.includes(w));
+    const where = outside ? "\n\nPara fuera de Guayaquil (por ejemplo Pichincha) usa Servientrega; el repartidor local solo llega en Guayaquil. En este prototipo el costo de Servientrega es el mismo ($5) para cualquier provincia (dato de ejemplo)." : "";
+    return ok(`Tienes dos opciones de envío:\n• Servientrega: $5, entrega estimada 1 a 2 días hábiles.\n• Repartidor local (Guayaquil): $7, entrega estimada 1 día.${where}\n\nLo eliges una sola vez, al final, en el pago, y el total se calcula solo. Cuando tu pago se verifica, el pedido avanza solo: preparando, enviado, en camino y entregado.\n\n${DELAY_PROMISE}`);
+  }
   if (has(t, ["lactosa", "alergi", "intoleran", "soya", "gluten"])) {
     const list = one ? [one] : products;
     return ok(list.map((p) => `• ${p.name}: ${p.lactose} ${p.allergens}`).join("\n") + "\n\nSon datos de ejemplo del prototipo; confirma siempre en la etiqueta del producto.", list);
@@ -68,9 +76,6 @@ export function reply(input: string, products: Product[], lastOrder: OrderInfo):
   if (has(t, ["como tomo", "como se toma", "como lo tomo", "como usar", "como uso", "dosis", "cuando tomar", "cuando tomo", "modo de uso", "porcion", "cuantos scoop", "preparo", "preparar"])) {
     if (one) return ok(`${one.name}: ${one.usage}${one.warning ? `\n\n⚠️ ${one.warning}` : ""}`, [one]);
     return ok("Dime de qué producto quieres saber (whey, isolate, mass gainer, creatina o pre-entreno) y te explico cómo tomarlo.");
-  }
-  if (has(t, ["envio", "entrega", "demora", "cuanto tarda", "servientrega", "despacho", "cuando llega", "cuanto se demora", "dias habiles", "demora", "domicilio", "repartidor"])) {
-    return ok(`Tienes dos opciones de envío:\n• Servientrega: $5, entrega estimada 1 a 2 días hábiles.\n• Repartidor local (Guayaquil): $7, entrega estimada 1 día.\nLo eliges al ver el producto o en el carrito, y el total se calcula solo. Cuando tu pago se verifica, el pedido avanza solo: preparando, enviado, en camino y entregado.\n\n${DELAY_PROMISE}`);
   }
   if (has(t, ["pago", "pagar", "transferencia", "comprobante", "deposito", "tarjeta", "efectivo"])) {
     return ok("El pago es por transferencia: haz tu pedido, adjunta el comprobante y lo verificamos automáticamente. Si el monto no coincide, te avisamos para que subas uno nuevo. (En el prototipo la verificación es simulada.)");
@@ -103,5 +108,5 @@ export function reply(input: string, products: Product[], lastOrder: OrderInfo):
   if (has(t, ["gracias", "listo", "perfecto", "ok"])) return ok("¡Con gusto! Si necesitas algo más, aquí estoy. 💪");
   if (has(t, ["hola", "buenas", "buenos dias", "buenas tardes", "buenas noches", "hey"])) return ok("¡Hola! Soy el asistente de SUPPLEFIT. Pregúntame por productos, precios, cómo tomarlos, envíos o pídeme una recomendación.");
 
-  return { text: `No estoy seguro de cómo responder eso. Ya avisé a la tienda para que te contacte (${SHOP_PHONE}, número de ejemplo). Mientras tanto, puedo ayudarte con productos, precios, envíos y recomendaciones.`, productIds: [], handoff: true, reason: "sin_respuesta" };
+  return { text: `No sé responder esa pregunta. Voy a contactar a la tienda para que te respondan (${SHOP_PHONE}, número de ejemplo); queda registrada en su sección de Atención. Mientras tanto, puedo ayudarte con productos, precios, envíos y recomendaciones.`, productIds: [], handoff: true, reason: "sin_respuesta" };
 }
