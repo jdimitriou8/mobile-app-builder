@@ -76,6 +76,7 @@ async function buy(p, { ship = 'servientrega', outcome = 'valido' } = {}) {
   { const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); const p = await ctx.newPage(); await install(p);
     await p.goto(U); await p.waitForTimeout(500); await p.getByTestId('demo-cliente').click(); await p.waitForTimeout(1500);
     T(await p.locator('[data-testid^=product-]').count() === 10, 'H7: el catálogo muestra 10 productos de ejemplo');
+    T(await p.locator('[data-testid=img-photo]').count() >= 3, 'las ilustraciones de producto se muestran (' + await p.locator('[data-testid=img-photo]').count() + ' en pantalla) y no solo emojis');
     await p.getByText('Vitaminas', { exact: true }).click(); await p.waitForTimeout(300);
     T(await p.locator('[data-testid^=product-]').count() === 2, 'H7: la categoría Vitaminas muestra 2 productos');
     await p.getByText('Todos', { exact: true }).click(); await p.waitForTimeout(300);

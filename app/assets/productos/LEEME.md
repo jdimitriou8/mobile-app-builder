@@ -7,3 +7,5 @@ Pon aquí una foto por producto, con el **mismo nombre que el id del producto** 
 Recomendado: cuadradas, 600×600 px, menos de 150 KB cada una, y que tengas derecho a usarlas.
 Si falta la foto de un producto, la app muestra su emoji como antes.
 Luego se publica con `npm run build:web` (genera la lista de imágenes sola).
+
+**Estado actual:** las imágenes que hay son ILUSTRACIONES DE EJEMPLO dibujadas por la IA (no son fotos reales del producto). Para reemplazarlas, sube tus fotos con el mismo nombre (por ejemplo `whey-2lb.jpg`) y se publican solas.

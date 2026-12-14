@@ -39,4 +39,5 @@
 ## v1.7 (2026-12-14)
 - Pruebas con 9 compañeros (SUS promedio 93.6; muestra pequeña y posible sesgo de cortesía). Hallazgos corregidos: asistente ante riesgos de salud (advertir y consultar al médico, sin recomendar productos), menos texto por pantalla de producto (secciones desplegables y tarjetas cortas), más productos de ejemplo y soporte para fotos de productos.
 - Aprendizajes: (1) el asistente por reglas necesita una regla explícita para preguntas de salud/riesgos antes que las de recomendación; (2) mostrar menos texto: resumen arriba y detalle desplegable; (3) preparar desde el inicio un lugar para las fotos reales (carpeta + script) en vez de depender de emojis; (4) lo que el usuario descarta (factura, impuestos, carrusel) se registra en una lista de «Versión 2», no se pierde.
+- v1.7 (imágenes): sin fotos reales, el agente generó ilustraciones de ejemplo rotuladas como tales (envases con la marca) con un script reproducible; las fotos reales se sustituyen por nombre de archivo. Aprendizaje: dejar la carpeta y el script de imágenes desde el primer incremento evita que el catálogo dependa de emojis.
 
