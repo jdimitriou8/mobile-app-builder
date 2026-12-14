@@ -1,0 +1,52 @@
+# Publica la app para abrirla en Expo Go (EAS Update, plan gratuito). Se ejecuta a mano:
+# GitHub → pestaña Actions → "Publicar en Expo Go" → Run workflow.
+# Necesita en GitHub (Settings → Secrets and variables → Actions):
+#   - Secret    EXPO_TOKEN        (token creado en expo.dev; se pega SOLO en GitHub, nunca en el chat)
+#   - Variable  EXPO_PROJECT_ID   (el "Project ID" del proyecto en expo.dev; no es secreto)
+name: Publicar en Expo Go
+on:
+  workflow_dispatch:
+    inputs:
+      mensaje:
+        description: "Qué cambió (se ve en expo.dev)"
+        default: "Actualización de SUPPLEFIT"
+permissions:
+  contents: read
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - name: Pruebas automáticas
+        run: npm test
+      - name: Revisar que no haya llaves secretas
+        run: |
+          bash ../skill/scripts/scan-secrets.sh
+          node scripts/verificar-publicacion.mjs
+      - name: Conectar con el proyecto de Expo
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EXPO_PROJECT_ID: ${{ vars.EXPO_PROJECT_ID }}
+        run: |
+          test -n "$EXPO_TOKEN" || { echo "Falta el secreto EXPO_TOKEN"; exit 1; }
+          test -n "$EXPO_PROJECT_ID" || { echo "Falta la variable EXPO_PROJECT_ID"; exit 1; }
+          npx --yes eas-cli@latest init --id "$EXPO_PROJECT_ID" --non-interactive --force
+      - name: Crear el canal «preview» (enlace fijo para Expo Go)
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          npx --yes eas-cli@latest channel:create preview --non-interactive || echo "El canal ya existía"
+          npx --yes eas-cli@latest channel:edit preview --branch preview --non-interactive || echo "El canal ya apuntaba a la rama preview"
+      - name: Publicar actualización
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: npx --yes eas-cli@latest update --branch preview --message "${{ inputs.mensaje }}" --non-interactive

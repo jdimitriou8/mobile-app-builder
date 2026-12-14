@@ -24,3 +24,9 @@
 ## Cómo instalarla en el celular
 - **Android (Chrome):** abre el enlace → menú ⋮ → «Instalar app» / «Añadir a la pantalla de inicio».
 - **iPhone (Safari):** abre el enlace → botón Compartir → «Añadir a pantalla de inicio».
+
+## Expo Go (solo presentación del día 16)
+- Guía completa y paso a paso: `docs/expo-go.md`. Publicación en la nube con EAS Update (plan gratuito, $0) mediante el flujo manual de GitHub «Publicar en Expo Go».
+- Compatibilidad revisada: Expo SDK 58, solo librerías incluidas en Expo Go; la app se empaqueta para iPhone sin errores. Falta que el usuario la abra en su iPhone y confirme (ver límites en `docs/expo-go.md`).
+- La **PWA sigue siendo la distribución principal y el respaldo**; no se modificó su publicación.
+

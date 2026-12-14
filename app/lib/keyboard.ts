@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Platform } from "react-native";
+import { Keyboard, Platform } from "react-native";
 
 // iPhone (Safari): al tocar una caja de texto aparece el teclado y la página puede correrse o agrandarse.
 // Aquí se detecta cuándo el teclado está abierto (hay un campo de texto con el cursor), para ocultar la barra de pestañas,
@@ -14,7 +14,17 @@ const setOpen = (v: boolean) => {
 let installed = false;
 
 export function installViewportFix(): void {
-  if (Platform.OS !== "web" || installed || typeof document === "undefined") return;
+  if (installed) return;
+  if (Platform.OS !== "web") {
+    // En el celular (Expo Go o app instalada) basta con escuchar cuándo aparece y desaparece el teclado.
+    installed = true;
+    const show = Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
+    const hide = Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
+    Keyboard.addListener(show, () => setOpen(true));
+    Keyboard.addListener(hide, () => setOpen(false));
+    return;
+  }
+  if (typeof document === "undefined") return;
   installed = true;
   const isField = (el: EventTarget | Element | null) => !!el && ["INPUT", "TEXTAREA"].includes((el as HTMLElement).tagName);
   const vv = window.visualViewport;

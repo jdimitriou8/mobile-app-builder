@@ -45,3 +45,7 @@
 - Prueba en iPhone real (Safari): (1) imágenes de producto distintas entre pantallas, (2) barra flotante sobre la caja del asistente, (3) zoom y desplazamiento al escribir con el teclado.
 - Aprendizajes: una sola fuente para las imágenes (un componente `ProductImage` usado en TODAS las pantallas); reservar espacio bajo la barra con margen positivo y medirlo en una prueba; en iPhone los campos de texto deben tener ≥16 px, la barra se oculta con el teclado abierto y la altura de la app sigue a `visualViewport`. Chromium no reproduce el teclado de iPhone: el usuario debe confirmarlo en su teléfono.
 
+## v1.9 (2026-12-14)
+- Nuevo requisito del usuario: presentar la app en Expo Go (iPhone) sin costo, manteniendo la PWA como respaldo. Se agregó a la Etapa 6 (distribución) una ruta opcional «Expo Go + EAS Update»: revisar compatibilidad (SDK y librerías), publicar con un flujo manual de GitHub que guarda el token SOLO como secreto de GitHub, y un revisor que falla si el paquete publicado lleva llaves secretas.
+- Aprendizajes: (1) una app Expo que solo usa módulos incluidos en Expo Go no necesita build nativo; (2) en el celular Supabase necesita `react-native-url-polyfill`; (3) cada comportamiento solo-web (zonas seguras CSS, `visualViewport`) debe tener su equivalente nativo (teclado con `Keyboard`); (4) publicar con tokens: nunca en el chat, usar secretos de GitHub y revisar el paquete antes de subirlo.
+

@@ -22,4 +22,5 @@
 21. **Lo que el usuario descarta** (factura, impuestos, carrusel) va a una lista de «Versión 2».
 22. **Una sola fuente para las imágenes de producto** (un componente usado en todas las pantallas: catálogo, detalle, carrito, pedidos y asistente).
 23. **iPhone y teclado:** campos de texto de 16 px o más (si no, Safari hace zoom), ocultar la barra de pestañas con el teclado abierto y ajustar la altura a `visualViewport`. Deja siempre espacio positivo bajo la barra flotante y mídelo en una prueba.
+24. **Expo Go sin costo:** si la app solo usa módulos incluidos en Expo Go, se publica con EAS Update (flujo manual de GitHub con el token como secreto, nunca en el chat) y se revisa el paquete en busca de llaves secretas antes de subirlo. Todo comportamiento solo-web necesita su equivalente nativo (por ejemplo, el teclado).
 

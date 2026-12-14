@@ -17,6 +17,12 @@
     },
     "experiments": {
       "baseUrl": "/mobile-app-builder"
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "fallbackToCacheTimeout": 0
     }
   }
 }

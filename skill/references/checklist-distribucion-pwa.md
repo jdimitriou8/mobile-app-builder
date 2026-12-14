@@ -9,3 +9,6 @@
 - [ ] Ficha de tienda lista: descripción corta (≤80), larga, ícono, gráfico 1024×500, ≥2 capturas, clasificación, seguridad de datos.
 - [ ] Enlace de prueba + `references/guia-testers.md` entregados a los testers.
 **Opcional APK:** `eas build -p android --profile preview` genera un APK con enlace de descarga.
+
+**Opcional · Expo Go (presentaciones):** revisar SDK y librerías (solo las incluidas en Expo Go), `react-native-url-polyfill` para Supabase, `eas.json` + `runtimeVersion`, flujo manual de GitHub con `EXPO_TOKEN` como secreto, y un revisor del paquete (`verificar-publicacion.mjs`) antes de `eas update`. La PWA sigue como respaldo.
+

@@ -63,3 +63,8 @@ Archivo: `app/tests/e2e/nube.e2e.js` (usa `fake-supabase.js`). Resultado de la �
 - Vitest: 47. Navegador: 63 comprobaciones (misma imagen en catálogo, carrito, pedido y asistente; caja y botón sobre la barra; letra ≥16 px; barra oculta con el campo enfocado; sin desplazamiento lateral).
 - Límite: Chromium no muestra el teclado real de iPhone; el usuario lo confirma en su teléfono.
 
+## 11. Expo Go / EAS Update
+- Vitest: 51 (nuevas: librerías compatibles con Expo Go, configuración de publicación, revisor de secretos).
+- Paquete para iPhone: `expo export --platform ios` OK. Revisor de publicación: OK con la app real y FALLA correctamente con una clave secreta falsa (prueba de mutación). PWA: 63 comprobaciones de navegador siguen en OK.
+- Sin verificar: abrir en un iPhone real con Expo Go y ejecutar el flujo de GitHub (requiere cuenta y token del usuario).
+

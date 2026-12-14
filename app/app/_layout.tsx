@@ -1,3 +1,4 @@
+import "react-native-url-polyfill/auto"; // el celular (Expo Go) no trae el manejo de direcciones web completo que usa Supabase
 import { PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_700Bold } from "@expo-google-fonts/plus-jakarta-sans";
 import { Sora_700Bold } from "@expo-google-fonts/sora";
 import { useEffect } from "react";
