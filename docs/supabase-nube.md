@@ -17,3 +17,10 @@ Se ejecuta una sola vez (si lo ejecutas de nuevo no pasa nada malo: actualiza lo
 2. En Supabase: **SQL Editor** → **New query** → pega → **Run**.
 3. Debe terminar con "Success" y mostrar 3 filas al final (la columna `answer` y las funciones `responder_pregunta` y `atender_pregunta`).
 4. Es seguro repetirlo: no borra nada.
+
+## Paso 4 — Incremento 8: 5 productos de ejemplo más (hay que ejecutar 1 SQL nuevo)
+1. Abre `supabase/productos-extra.sql` en GitHub y toca **Copy raw file**.
+2. En Supabase: **SQL Editor** → **New query** → pega → **Run**.
+3. Debe decir "Success" y mostrar al final `productos = 10`.
+4. Es seguro repetirlo: no borra nada y no duplica productos.
+5. Abre la app con tu cuenta real y recarga: el Catálogo debe mostrar 10 productos y los botones de categoría nuevos (Aminoácidos, Vitaminas, Snacks).

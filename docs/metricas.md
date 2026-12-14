@@ -6,3 +6,5 @@
 - **Errores del agente anotados en la bitácora:** 23 entradas ERROR-AGENTE de 48 registros (incluye el commit con el escáner fallando y el botón que escondía errores).
 - **Hallazgos del usuario al probar** (corrigieron cosas que las pruebas automáticas no vieron): datos de ejemplo que aparecían solos, quién reporta una demora, avisos que no desaparecían, botón sin respuesta, barra inferior ausente.
 - **Pendiente de medir con compañeros:** puntaje SUS, defectos por gravedad (guía en `docs/guia-testers.md`) y horas invertidas por etapa (no se llevó cronómetro).
+- **Pruebas con usuarios (2026-12-14):** 9 compañeros, SUS promedio **93.6** (rango 82.5–100; sobre 68 = por encima del promedio). Limitaciones: muestra pequeña y posible sesgo de cortesía. 9 hallazgos: 6 corregidos, 2 a Versión 2 y 1 cubierto por otros (ver `docs/hallazgos-testers.md`).
+

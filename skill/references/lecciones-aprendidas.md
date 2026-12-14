@@ -17,4 +17,7 @@
 16. **Una decisión por pedido (como el envío) se pide una sola vez**, al final, no por producto. Pide a un compañero que pruebe el flujo completo antes de cerrar.
 17. **En asistentes por reglas, evalúa primero el tema más específico** (envíos) y luego el general (precios); cuando no entienda, debe decirlo claro, contactar a la tienda y registrar la pregunta.
 18. **Textos pequeños:** usa alturas mínimas (no fijas) e interlineado explícito; revisa también en escritorio (Safari) y automatiza una prueba de que ningún texto desborda su caja.
+19. **Preguntas de salud o riesgos:** el asistente da una advertencia general y prudente, nunca recomienda un producto, y sugiere consultar a un médico o nutricionista.
+20. **Menos texto por pantalla:** resumen arriba y detalles en secciones desplegables; prepara una carpeta para fotos reales de productos.
+21. **Lo que el usuario descarta** (factura, impuestos, carrusel) va a una lista de «Versión 2».
 

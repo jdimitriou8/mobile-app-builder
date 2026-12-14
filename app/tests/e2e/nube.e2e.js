@@ -7,7 +7,7 @@ const T = (c, msg) => { console.log((c ? 'OK   ' : 'FALLA') + ' ' + msg); if (!c
 async function login(p, email) { await p.goto(U + 'ingresar'); await p.waitForTimeout(500); await p.getByTestId('in-email').fill(email); await p.getByTestId('in-password').fill('12345678'); await p.getByTestId('in-submit').click(); await p.waitForTimeout(1500); }
 async function buy(p, { ship = 'servientrega', outcome = 'valido' } = {}) {
   await p.goto(U + 'catalogo'); await p.waitForTimeout(1200);
-  await p.getByText('Whey', { exact: false }).first().click(); await p.waitForTimeout(500);
+  await p.getByTestId('product-whey-2lb').click(); await p.waitForTimeout(500);
   if (await p.getByTestId('shipping-picker').count() !== 0) { console.log('FALLA el detalle de producto NO debe pedir el envío'); process.exitCode = 1; }
   await p.getByTestId('add-to-cart').click();
   await p.goto(U + 'carrito'); await p.waitForTimeout(1200);
@@ -53,7 +53,7 @@ async function buy(p, { ship = 'servientrega', outcome = 'valido' } = {}) {
   // Hallazgos de un compañero: envío una sola vez (en el pago), asistente de envíos, textos completos en escritorio
   { const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } }); const p = await ctx.newPage(); await install(p);
     await p.goto(U); await p.waitForTimeout(500); await p.getByTestId('demo-cliente').click(); await p.waitForTimeout(1200);
-    await p.getByText('Whey', { exact: false }).first().click(); await p.waitForTimeout(600);
+    await p.getByTestId('product-whey-2lb').click(); await p.waitForTimeout(600);
     T(await p.getByTestId('shipping-picker').count() === 0, 'el detalle de producto ya NO pide el método de envío');
     await p.getByTestId('add-to-cart').click(); await p.goto(U + 'carrito'); await p.waitForTimeout(1000);
     T(await p.getByTestId('shipping-picker').count() === 1, 'el envío se elige en el pago (carrito)');
@@ -65,10 +65,27 @@ async function buy(p, { ship = 'servientrega', outcome = 'valido' } = {}) {
     T(a1.includes('Servientrega') && a1.includes('Repartidor local') && !a1.includes('Whey'), 'asistente: pregunta de envío → opciones de envío, no lista de productos');
     const a2 = await ask('¿aceptan bitcoin?');
     T(a2.includes('No sé responder') && a2.includes('contactar a la tienda'), 'asistente: si no sabe, lo dice y contacta a la tienda');
+    const a3 = await ask('¿Cuáles son los riesgos de consumir mucho preentreno?');
+    T(a3.includes('médico o nutricionista') && a3.includes('insomnio') && a3.includes('taquicardia') && await p.locator('[data-testid^=prod-]').count() === 0, 'H5 asistente: riesgos de salud → advertencia y consultar al médico, sin recomendar producto');
+    T(await p.getByTestId('ai-label').innerText().then((t) => t.includes('Generado por IA')), 'H5: se mantiene el aviso «Generado por IA (simulado)»');
     // textos completos (sin cortarse) en escritorio
     const clipped = await p.evaluate(() => [...document.querySelectorAll('[data-testid=tab-bar] div[dir=auto], [data-testid=left]')].filter((e) => e.offsetParent && (e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1)).map((e) => e.textContent));
     T(clipped.length === 0, 'textos de la barra y del contador de mensajes completos en escritorio (cortados: ' + clipped.join('|') + ')');
-    T(/Te quedan 10 mensajes/.test(await p.getByTestId('left').innerText()), 'el contador de mensajes se lee completo'); await ctx.close(); }
+    T(/Te quedan 9 mensajes/.test(await p.getByTestId('left').innerText()), 'el contador de mensajes se lee completo'); await ctx.close(); }
+  // H6/H7: más productos, tarjetas con menos texto y secciones desplegables
+  { const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); const p = await ctx.newPage(); await install(p);
+    await p.goto(U); await p.waitForTimeout(500); await p.getByTestId('demo-cliente').click(); await p.waitForTimeout(1500);
+    T(await p.locator('[data-testid^=product-]').count() === 10, 'H7: el catálogo muestra 10 productos de ejemplo');
+    await p.getByText('Vitaminas', { exact: true }).click(); await p.waitForTimeout(300);
+    T(await p.locator('[data-testid^=product-]').count() === 2, 'H7: la categoría Vitaminas muestra 2 productos');
+    await p.getByText('Todos', { exact: true }).click(); await p.waitForTimeout(300);
+    T((await p.getByTestId('product-whey-2lb').innerText()).length < 260, 'H6: la tarjeta del catálogo tiene poco texto (' + (await p.getByTestId('product-whey-2lb').innerText()).length + ' letras)');
+    await p.getByTestId('product-whey-2lb').click(); await p.waitForTimeout(700);
+    T(await p.getByTestId('sec-nutricion-body').count() === 0 && await p.getByTestId('nutrition').count() === 0, 'H6: el detalle muestra las secciones largas cerradas');
+    await p.getByTestId('sec-nutricion').click(); await p.waitForTimeout(300);
+    T(await p.getByTestId('nutrition').count() === 1, 'H6: al tocar «Información nutricional» se despliega');
+    await p.getByTestId('sec-nutricion').click(); await p.waitForTimeout(300);
+    T(await p.getByTestId('nutrition').count() === 0, 'H6: al tocar de nuevo se cierra'); await ctx.close(); }
   // 2) CLIENTE con cuenta real
   const ctxA = await b.newContext({ viewport: { width: 430, height: 900 } }); const pa = await ctxA.newPage(); const fake = await install(pa); const errsA = []; pa.on('pageerror', e => errsA.push(e.message));
   await login(pa, 'cli@x.com');

@@ -54,3 +54,8 @@ Archivo: `app/tests/e2e/nube.e2e.js` (usa `fake-supabase.js`). Resultado de la �
 - Vitest: +2 (envío vs precios, «no sé» registrado) → 39. Navegador: 45 comprobaciones (envío solo en el pago, respuestas del asistente, textos sin cortarse en escritorio 1280 px).
 - Límite honesto: no hay Safari de escritorio aquí; el corte de textos solo se pudo comprobar en Chromium. Debe confirmarlo el compañero.
 
+## 9. Pruebas con 9 compañeros (SUS 93.6) y correcciones H5–H7
+- Vitest: 44 (nuevas: riesgos de salud sin recomendar producto, productos nuevos reconocidos, catálogo de 10 productos y SQL coherente). Navegador: 53 comprobaciones. RLS: catálogo público de 10 productos, todas las pruebas pasan.
+- `supabase/productos-extra.sql` probado en PostgreSQL local: sobre una base con los 5 productos originales y repetido dos veces deja 10 productos sin duplicar.
+- Límite: el servidor falso de las pruebas de navegador sigue con 5 productos (las pruebas de catálogo usan el modo demo); Safari/Mac y las fotos reales sin verificar.
+

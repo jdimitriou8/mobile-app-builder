@@ -38,6 +38,22 @@ describe("asistente simulado", () => {
     expect(r.handoff).toBe(true);
     expect(r.reason).toBe("sin_respuesta");
   });
+  it("ante preguntas de riesgos para la salud advierte y recomienda consultar, SIN recomendar productos", () => {
+    for (const q of ["¿Cuáles son los riesgos de consumir mucho preentreno?", "es peligroso tomar cafeína en exceso", "efectos secundarios de la creatina"]) {
+      const r = reply(q, products, null);
+      expect(r.productIds).toEqual([]);
+      expect(r.text).toMatch(/médico o nutricionista/);
+      expect(r.text).toMatch(/dosis de la etiqueta/);
+      expect(r.text).not.toMatch(/te sugiero/i);
+    }
+    expect(reply("riesgos del pre entreno", products, null).text).toMatch(/insomnio/);
+    expect(reply("riesgos del pre entreno", products, null).text).toMatch(/taquicardia/);
+  });
+  it("reconoce los productos nuevos del catálogo", () => {
+    const ps = [...products, P("bcaa-300g", "BCAA 2:1:1 300g"), P("omega3-90", "Omega 3 90 cápsulas")];
+    expect(reply("tienen bcaa", ps, null).productIds).toEqual(["bcaa-300g"]);
+    expect(reply("y el omega 3", ps, null).productIds).toEqual(["omega3-90"]);
+  });
   it("recomienda según el objetivo y ofrece botones de producto", () => {
     const r = reply("qué me recomiendas para ganar masa muscular", products, null);
     expect(r.productIds).toEqual(["whey-2lb", "mass-gainer-5lb"]);

@@ -38,7 +38,7 @@ select pg_temp.ok(pg_temp.cuenta('select * from public.profiles', :'D'::uuid) = 
 select pg_temp.ok(pg_temp.falla('select * from public.profiles', null, 'anon'), 'sin sesión no se ve ningún perfil');
 
 -- 2. Catálogo público, pero solo lectura
-select pg_temp.ok(pg_temp.cuenta('select * from public.products', null, 'anon') = 5, 'el catálogo es público (5 productos)');
+select pg_temp.ok(pg_temp.cuenta('select * from public.products', null, 'anon') = 10, 'el catálogo es público (10 productos)');
 select pg_temp.ok(pg_temp.falla($q$update public.products set price = 1$q$, :'A'::uuid), 'nadie cambia precios desde la app');
 select pg_temp.ok(pg_temp.falla($q$update public.products set price = 1$q$, :'D'::uuid), 'ni siquiera el dueño cambia precios desde la app');
 

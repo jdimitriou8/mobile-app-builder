@@ -21,6 +21,9 @@ export function normalize(s: string): string {
 // Preguntas sobre envíos: se revisan ANTES que los precios ("cuánto cuesta enviar..." no es una pregunta por productos).
 export const SHIPPING_WORDS = ["envio", "enviar", "enviarlo", "enviarme", "envian", "envien", "mandar", "mandan", "entrega", "entregan", "demora", "cuanto tarda", "cuanto se demora", "servientrega", "despacho", "cuando llega", "dias habiles", "domicilio", "repartidor", "delivery", "flete"];
 const OTHER_PLACES = ["pichincha", "quito", "cuenca", "manta", "loja", "ambato", "machala", "provincia", "sierra", "oriente", "galapagos", "otra ciudad"];
+// Preguntas por riesgos o efectos en la salud: NO se recomienda ningún producto; solo una advertencia general y prudente.
+export const RISK_WORDS = ["riesgo", "peligro", "efectos secundarios", "efecto secundario", "hace dano", "hace mal", "es malo", "es seguro", "seguro tomar", "sobredosis", "exceso", "contraindic"];
+export const RISK_REPLY = "⚠️ Aviso general (no es consejo médico): usa cualquier suplemento solo según la dosis de la etiqueta y no la excedas. Tomar de más puede hacer daño. En particular, los productos con cafeína (como los pre-entrenos) en exceso pueden causar insomnio, nerviosismo, palpitaciones o taquicardia y subir la presión; evítalos si eres sensible a la cafeína, estás embarazada o tienes problemas del corazón.\n\nLo más prudente es consultar a un médico o nutricionista antes de usarlos, sobre todo si tienes alguna condición de salud o tomas medicamentos.";
 const has = (t: string, words: string[]) => words.some((w) => t.includes(w));
 
 const KEYS: Record<string, string[]> = {
@@ -29,6 +32,11 @@ const KEYS: Record<string, string[]> = {
   "mass-gainer-5lb": ["mass", "gainer", "ganador"],
   "creatina-300g": ["creatina"],
   "pre-explosivo": ["pre entreno", "preentreno", "pre workout", "explosivo", "pre "],
+  "bcaa-300g": ["bcaa", "aminoacido"],
+  "glutamina-300g": ["glutamina"],
+  "multivitaminico-60": ["multivitaminico", "multivitamina", "vitamina"],
+  "omega3-90": ["omega"],
+  "barras-proteina-12": ["barra"],
 };
 
 function mentioned(t: string, products: Product[]): Product[] {
@@ -54,6 +62,9 @@ export function reply(input: string, products: Product[], lastOrder: OrderInfo):
   }
   if (has(t, ["hablar con", "asesor", "persona real", "humano", "llamar", "llamen", "contactar", "reclamo", "queja"])) {
     return { text: `Claro, avisé a la tienda para que te contacte por teléfono o WhatsApp. También puedes escribir al ${SHOP_PHONE} (número de ejemplo).`, productIds: [], handoff: true, reason: "pidio_contacto" };
+  }
+  if (has(t, RISK_WORDS)) {
+    return { text: RISK_REPLY, productIds: [], handoff: false };
   }
   if (has(t, ["mi pedido", "mis pedidos", "donde esta", "estado de", "ya llego", "rastrear", "seguimiento"])) {
     return lastOrder
