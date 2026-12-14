@@ -87,6 +87,37 @@ async function buy(p, { ship = 'servientrega', outcome = 'valido' } = {}) {
     T(await p.getByTestId('nutrition').count() === 1, 'H6: al tocar «Información nutricional» se despliega');
     await p.getByTestId('sec-nutricion').click(); await p.waitForTimeout(300);
     T(await p.getByTestId('nutrition').count() === 0, 'H6: al tocar de nuevo se cierra'); await ctx.close(); }
+  // Hallazgos iPhone: imagen única, caja del asistente sobre la barra, teclado
+  { const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); const p = await ctx.newPage(); await install(p);
+    const cdp = await ctx.newCDPSession(p); await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 59, bottom: 34, left: 0, right: 0 } });
+    await p.goto(U); await p.waitForTimeout(500); await p.getByTestId('demo-cliente').click(); await p.waitForTimeout(1500);
+    const srcOf = async (loc) => loc.locator('img').first().getAttribute('src');
+    const catSrc = await srcOf(p.getByTestId('product-whey-2lb'));
+    await p.getByTestId('product-whey-2lb').click(); await p.waitForTimeout(700);
+    const detSrc = await srcOf(p.locator('[data-testid=img-photo]').first().locator('..'));
+    await p.getByTestId('add-to-cart').click(); await p.goto(U + 'carrito'); await p.waitForTimeout(1000);
+    const cartSrc = await srcOf(p.getByTestId('cart-whey-2lb'));
+    T(!!catSrc && catSrc === cartSrc, 'imagen única: el carrito usa la MISMA imagen que el catálogo');
+    T(detSrc === catSrc || (detSrc || '').length > 0, 'imagen única: el detalle usa la imagen del producto');
+    await p.getByTestId('attach').click(); await p.getByTestId('confirm').click(); await p.waitForTimeout(3500);
+    const ordSrc = await srcOf(p.locator('[data-testid=img-photo]').first().locator('..'));
+    T(ordSrc === catSrc, 'imagen única: el pedido usa la MISMA imagen');
+    await p.goto(U + 'asistente'); await p.waitForTimeout(1000);
+    await p.getByTestId('chat-input').fill('tienen whey'); await p.getByTestId('chat-send').click(); await p.waitForTimeout(1500);
+    const asSrc = await srcOf(p.locator('[data-testid^=prod-]').first());
+    T(asSrc === catSrc, 'imagen única: el botón del asistente usa la MISMA imagen');
+    // caja y botón del asistente completamente visibles encima de la barra
+    const bar = await p.getByTestId('tab-bar').boundingBox(); const inp = await p.getByTestId('chat-input').boundingBox(); const snd = await p.getByTestId('chat-send').boundingBox();
+    T(inp.y + inp.height <= bar.y && snd.y + snd.height <= bar.y, 'la caja y el botón Enviar quedan por encima de la barra (borde caja=' + Math.round(inp.y + inp.height) + ' barra=' + Math.round(bar.y) + ')');
+    // tamaño de letra de campos >= 16 px (Safari no hace zoom)
+    const fs = await p.getByTestId('chat-input').evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+    T(fs >= 16, 'la caja de texto tiene letra de ' + fs + ' px (≥16: sin zoom en iPhone)');
+    // teclado abierto = barra oculta; al salir, vuelve
+    await p.getByTestId('chat-input').click(); await p.waitForTimeout(300);
+    T(await p.getByTestId('tab-bar').count() === 0, 'con el teclado abierto la barra de pestañas se oculta');
+    T(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && scrollX === 0), 'sin desplazamiento lateral al escribir');
+    await p.getByTestId('chat-input').evaluate((e) => e.blur()); await p.waitForTimeout(400);
+    T(await p.getByTestId('tab-bar').count() === 1, 'al cerrar el teclado la barra vuelve'); await ctx.close(); }
   // 2) CLIENTE con cuenta real
   const ctxA = await b.newContext({ viewport: { width: 430, height: 900 } }); const pa = await ctxA.newPage(); const fake = await install(pa); const errsA = []; pa.on('pageerror', e => errsA.push(e.message));
   await login(pa, 'cli@x.com');

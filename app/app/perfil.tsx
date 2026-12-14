@@ -57,7 +57,7 @@ export default function Perfil() {
 const styles = StyleSheet.create({
   h1: { fontFamily: fonts.title, fontSize: 22, color: colors.ink, marginBottom: 6 },
   label: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.ink, marginTop: 14, marginBottom: 4 },
-  input: { minHeight: MIN_TOUCH, borderWidth: 1, borderColor: colors.lineDark, borderRadius: 12, paddingHorizontal: 12, backgroundColor: "#fff", fontFamily: fonts.body, fontSize: 15, color: colors.ink },
+  input: { minHeight: MIN_TOUCH, borderWidth: 1, borderColor: colors.lineDark, borderRadius: 12, paddingHorizontal: 12, backgroundColor: "#fff", fontFamily: fonts.body, fontSize: 16, color: colors.ink },
   small: { fontFamily: fonts.body, fontSize: 12, color: colors.muted, marginTop: 6 },
   error: { fontFamily: fonts.bodyMedium, color: colors.redDark, backgroundColor: "#f6e3e0", padding: 10, borderRadius: 10, marginTop: 10 },
   ok: { fontFamily: fonts.bodyMedium, color: "#2f5a35", backgroundColor: "#d9e8d6", padding: 10, borderRadius: 10, marginTop: 10 },

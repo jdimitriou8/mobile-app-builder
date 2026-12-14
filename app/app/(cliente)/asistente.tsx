@@ -8,6 +8,8 @@ import { filterOrders, orderStatusLabel, useOrders } from "../../lib/orders";
 import { useProducts } from "../../lib/useProduct";
 import { useQuestions } from "../../lib/questions";
 import { SIDE, useBarSpace } from "../../lib/layout";
+import { useKeyboardOpen } from "../../lib/keyboard";
+import { ProductImage } from "../../components/ProductImage";
 import { colors, fonts, MIN_TOUCH } from "../../lib/theme";
 
 type Msg = { id: number; from: "yo" | "bot"; text: string; productIds?: string[] };
@@ -15,7 +17,8 @@ const EXAMPLES = ["¿Qué me recomiendas para ganar masa muscular?", "¿Cuál no
 const WELCOME: Msg = { id: 0, from: "bot", text: "¡Hola! Soy el asistente de SUPPLEFIT. Escríbeme lo que quieras: recomendaciones, precios, cómo tomar un producto, envíos o el estado de tu pedido." };
 
 export default function Asistente() {
-  const barSpace = useBarSpace(-4);
+  const barSpace = useBarSpace(10);
+  const keyboard = useKeyboardOpen();
   const { orders } = useOrders();
   const { addQuestion, questions } = useQuestions();
   const { products } = useProducts();
@@ -56,7 +59,8 @@ export default function Asistente() {
               const p = products.find((x) => x.id === id);
               return p ? (
                 <Pressable key={id} testID={`prod-${id}`} accessibilityRole="button" onPress={() => router.push({ pathname: "/producto", params: { id } })} style={({ pressed }) => [styles.prod, pressed && { transform: [{ translateY: 2 }] }]}>
-                  <Text style={styles.prodText}>{p.emoji} Ver {p.name} ›</Text>
+                  <ProductImage id={p.id} emoji={p.emoji} size={36} radius={8} emojiSize={18} />
+                  <Text style={styles.prodText}>Ver {p.name} ›</Text>
                 </Pressable>
               ) : null;
             })}
@@ -81,7 +85,7 @@ export default function Asistente() {
           </View>
         )}
       </ScrollView>
-      <View style={[styles.bar, { paddingBottom: barSpace }]}>
+      <View style={[styles.bar, { paddingBottom: keyboard ? 10 : barSpace }]}>
         {left <= 0 ? (
           <Text style={styles.limit} testID="limit">Llegaste al límite de mensajes de la demo ({MAX_USER_MESSAGES}). Sal de la demo para empezar de nuevo.</Text>
         ) : (
@@ -105,7 +109,7 @@ const styles = StyleSheet.create({
   bot: { alignSelf: "flex-start", backgroundColor: "#fff", borderWidth: 1, borderColor: colors.line },
   me: { alignSelf: "flex-end", backgroundColor: colors.red },
   msg: { fontFamily: fonts.body, fontSize: 14, color: colors.ink },
-  prod: { minHeight: MIN_TOUCH, justifyContent: "center", marginTop: 8, paddingHorizontal: 12, borderRadius: 12, backgroundColor: colors.bone, borderWidth: 1, borderColor: colors.line, borderBottomWidth: 4, borderBottomColor: colors.lineDark },
+  prod: { minHeight: MIN_TOUCH, flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 4, marginTop: 8, paddingHorizontal: 12, borderRadius: 12, backgroundColor: colors.bone, borderWidth: 1, borderColor: colors.line, borderBottomWidth: 4, borderBottomColor: colors.lineDark },
   prodText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.ink },
   mine: { backgroundColor: "#fff7e0", borderRadius: 14, padding: 10, marginTop: 10, borderWidth: 1, borderColor: "#e0c97a" },
   mineTitle: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.ink, marginBottom: 6 },
@@ -114,5 +118,5 @@ const styles = StyleSheet.create({
   bar: { paddingTop: 10, paddingHorizontal: 18, backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.line },
   left: { fontFamily: fonts.body, fontSize: 12, lineHeight: 18, color: colors.muted, marginBottom: 8 },
   limit: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.redDark },
-  input: { flex: 1, minHeight: MIN_TOUCH, borderWidth: 1, borderColor: colors.lineDark, borderRadius: 12, paddingHorizontal: 12, backgroundColor: "#fff", fontFamily: fonts.body, fontSize: 14, color: colors.ink },
+  input: { flex: 1, minHeight: MIN_TOUCH, borderWidth: 1, borderColor: colors.lineDark, borderRadius: 12, paddingHorizontal: 12, backgroundColor: "#fff", fontFamily: fonts.body, fontSize: 16, color: colors.ink },
 });

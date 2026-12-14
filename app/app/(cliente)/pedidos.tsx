@@ -7,6 +7,7 @@ import { OrderFilters } from "../../components/OrderFilters";
 import { Notice } from "../../components/Notice";
 import { formatDateTime } from "../../lib/format";
 import { filterOrders, OrderFilter, orderStatusLabel, useOrders } from "../../lib/orders";
+import { ProductImage } from "../../components/ProductImage";
 import { colors, fonts } from "../../lib/theme";
 import { SIDE, useBarSpace } from "../../lib/layout";
 
@@ -43,6 +44,7 @@ export default function Pedidos() {
               <Text style={[styles.tag, orderStatusLabel(o) === "Entregado" && styles.done, o.payment === "verificado" && !o.deliveredAt && styles.ok, o.payment === "rechazado" && styles.bad]}>{orderStatusLabel(o)}</Text>
             </View>
             <Text style={styles.date}>Pedido hecho el {formatDateTime(o.createdAt)}</Text>
+            <View style={{ flexDirection: "row", gap: 6, marginTop: 8 }}>{o.items.slice(0, 4).map((i) => <ProductImage key={i.productId} id={i.productId} emoji={i.emoji} size={40} radius={8} emojiSize={20} />)}</View>
             <Text style={styles.muted}>{o.items.map((i) => `${i.name} × ${i.qty}`).join(", ")}</Text>
             <Text style={styles.total}>Total ${o.total}</Text>
           </Pressable>

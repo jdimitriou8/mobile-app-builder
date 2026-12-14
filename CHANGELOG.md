@@ -41,3 +41,7 @@
 - Aprendizajes: (1) el asistente por reglas necesita una regla explícita para preguntas de salud/riesgos antes que las de recomendación; (2) mostrar menos texto: resumen arriba y detalle desplegable; (3) preparar desde el inicio un lugar para las fotos reales (carpeta + script) en vez de depender de emojis; (4) lo que el usuario descarta (factura, impuestos, carrusel) se registra en una lista de «Versión 2», no se pierde.
 - v1.7 (imágenes): sin fotos reales, el agente generó ilustraciones de ejemplo rotuladas como tales (envases con la marca) con un script reproducible; las fotos reales se sustituyen por nombre de archivo. Aprendizaje: dejar la carpeta y el script de imágenes desde el primer incremento evita que el catálogo dependa de emojis.
 
+## v1.8 (2026-12-14)
+- Prueba en iPhone real (Safari): (1) imágenes de producto distintas entre pantallas, (2) barra flotante sobre la caja del asistente, (3) zoom y desplazamiento al escribir con el teclado.
+- Aprendizajes: una sola fuente para las imágenes (un componente `ProductImage` usado en TODAS las pantallas); reservar espacio bajo la barra con margen positivo y medirlo en una prueba; en iPhone los campos de texto deben tener ≥16 px, la barra se oculta con el teclado abierto y la altura de la app sigue a `visualViewport`. Chromium no reproduce el teclado de iPhone: el usuario debe confirmarlo en su teléfono.
+

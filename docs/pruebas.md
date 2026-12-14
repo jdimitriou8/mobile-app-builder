@@ -59,3 +59,7 @@ Archivo: `app/tests/e2e/nube.e2e.js` (usa `fake-supabase.js`). Resultado de la �
 - `supabase/productos-extra.sql` probado en PostgreSQL local: sobre una base con los 5 productos originales y repetido dos veces deja 10 productos sin duplicar.
 - Límite: el servidor falso de las pruebas de navegador sigue con 5 productos (las pruebas de catálogo usan el modo demo); Safari/Mac y las fotos reales sin verificar.
 
+## 10. Hallazgos en iPhone (imagen única, caja del asistente, teclado)
+- Vitest: 47. Navegador: 63 comprobaciones (misma imagen en catálogo, carrito, pedido y asistente; caja y botón sobre la barra; letra ≥16 px; barra oculta con el campo enfocado; sin desplazamiento lateral).
+- Límite: Chromium no muestra el teclado real de iPhone; el usuario lo confirma en su teléfono.
+

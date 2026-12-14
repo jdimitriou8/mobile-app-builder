@@ -21,3 +21,20 @@ describe("diseño: márgenes y barra flotante", () => {
     expect(glass).toContain("borderRadius: 999");
   });
 });
+
+describe("iPhone: teclado y zoom", () => {
+  it("todos los campos de texto usan letra de 16 px o más (Safari no hace zoom)", () => {
+    for (const f of ["../app/ingresar.tsx", "../app/perfil.tsx", "../app/(cliente)/asistente.tsx", "../app/(dueno)/atencion.tsx"]) {
+      const src = readFileSync(new URL(f, import.meta.url), "utf8");
+      const m = src.match(/(input|answer): \{[^}]*fontSize: (\d+)/);
+      expect(m, f).not.toBeNull();
+      expect(Number(m![2]), f).toBeGreaterThanOrEqual(16);
+    }
+  });
+  it("la barra se oculta con el teclado abierto y las imágenes salen de una sola fuente", () => {
+    expect(readFileSync(new URL("../components/GlassBar.tsx", import.meta.url), "utf8")).toContain("useKeyboardOpen");
+    for (const f of ["../app/(cliente)/carrito.tsx", "../app/pedido.tsx", "../app/(cliente)/pedidos.tsx", "../app/(cliente)/asistente.tsx", "../components/ProductCard.tsx", "../app/producto.tsx"]) {
+      expect(readFileSync(new URL(f, import.meta.url), "utf8"), f).toContain("<ProductImage");
+    }
+  });
+});

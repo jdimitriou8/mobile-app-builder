@@ -17,6 +17,7 @@ import { DELAY_PROMISE, SHIPPING } from "../lib/shipping";
 import { stageIndex } from "../lib/tracking";
 import { DemoOutcome, orderStatusLabel, useOrders } from "../lib/orders";
 import { useSession } from "../lib/session";
+import { ProductImage } from "../components/ProductImage";
 import { colors, fonts } from "../lib/theme";
 import { SIDE, useBarSpace } from "../lib/layout";
 
@@ -90,7 +91,8 @@ export default function Pedido() {
             <Text style={styles.h2}>Productos</Text>
             {order.items.map((i) => (
               <View key={i.productId} style={styles.row}>
-                <Text style={{ flex: 1, fontFamily: fonts.body }}>{i.emoji} {i.name} × {i.qty}</Text>
+                <ProductImage id={i.productId} emoji={i.emoji} size={44} radius={8} emojiSize={22} />
+                <Text style={{ flex: 1, fontFamily: fonts.body }}>{i.name} × {i.qty}</Text>
                 <Text style={{ fontFamily: fonts.bodyBold }}>${i.unitPrice * i.qty}</Text>
               </View>
             ))}

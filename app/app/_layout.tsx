@@ -1,5 +1,6 @@
 import { PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_700Bold } from "@expo-google-fonts/plus-jakarta-sans";
 import { Sora_700Bold } from "@expo-google-fonts/sora";
+import { useEffect } from "react";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -8,10 +9,12 @@ import { CartProvider } from "../lib/cart";
 import { OrdersProvider } from "../lib/orders";
 import { QuestionsProvider } from "../lib/questions";
 import { SessionProvider } from "../lib/session";
+import { installViewportFix } from "../lib/keyboard";
 import { RoleBar } from "../components/RoleBar";
 import { colors } from "../lib/theme";
 
 export default function RootLayout() {
+  useEffect(() => installViewportFix(), []);
   const [fontsLoaded, fontError] = useFonts({
     Sora_700Bold,
     PlusJakartaSans_400Regular,

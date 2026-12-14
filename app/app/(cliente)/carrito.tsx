@@ -11,6 +11,7 @@ import { useSession } from "../../lib/session";
 import { useCart } from "../../lib/cart";
 import { DemoOutcome, useOrders } from "../../lib/orders";
 import { cartTotals, lineTotal, Line, unitPrice } from "../../lib/pricing";
+import { ProductImage } from "../../components/ProductImage";
 import { colors, fonts } from "../../lib/theme";
 import { useProducts } from "../../lib/useProduct";
 import { SIDE, useBarSpace } from "../../lib/layout";
@@ -78,7 +79,7 @@ export default function Carrito() {
       {lines.map(({ product, qty }) => (
         <View key={product.id} style={styles.card} testID={`cart-${product.id}`}>
           <View style={styles.row}>
-            <Text style={{ fontSize: 28 }}>{product.emoji}</Text>
+            <ProductImage id={product.id} emoji={product.emoji} size={56} radius={10} emojiSize={28} />
             <View style={{ flex: 1 }}>
               <Text style={styles.name}>{product.name}</Text>
               <Text style={styles.muted}>${unitPrice(product, qty)} c/u{qty >= product.wholesaleMinQty ? " · precio por mayor ✓" : ""}</Text>

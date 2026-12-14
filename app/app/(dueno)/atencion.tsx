@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
   card: { backgroundColor: "#fff", borderRadius: 14, padding: 12, marginTop: 8, borderWidth: 1, borderColor: colors.line, borderLeftWidth: 5, borderLeftColor: "#d0605a" },
   phone: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.ink, marginTop: 6 },
   q: { fontFamily: fonts.body, fontSize: 14, color: colors.ink, marginTop: 4 },
-  answer: { minHeight: 64, marginTop: 8, borderWidth: 1, borderColor: colors.lineDark, borderRadius: 12, padding: 10, backgroundColor: "#fff", fontFamily: fonts.body, fontSize: 14, color: colors.ink, textAlignVertical: "top" },
+  answer: { minHeight: 64, marginTop: 8, borderWidth: 1, borderColor: colors.lineDark, borderRadius: 12, padding: 10, backgroundColor: "#fff", fontFamily: fonts.body, fontSize: 16, color: colors.ink, textAlignVertical: "top" },
   err: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.redDark, marginTop: 6 },
   name: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.ink },
 });

@@ -20,4 +20,6 @@
 19. **Preguntas de salud o riesgos:** el asistente da una advertencia general y prudente, nunca recomienda un producto, y sugiere consultar a un médico o nutricionista.
 20. **Menos texto por pantalla:** resumen arriba y detalles en secciones desplegables; prepara una carpeta para fotos reales de productos.
 21. **Lo que el usuario descarta** (factura, impuestos, carrusel) va a una lista de «Versión 2».
+22. **Una sola fuente para las imágenes de producto** (un componente usado en todas las pantallas: catálogo, detalle, carrito, pedidos y asistente).
+23. **iPhone y teclado:** campos de texto de 16 px o más (si no, Safari hace zoom), ocultar la barra de pestañas con el teclado abierto y ajustar la altura a `visualViewport`. Deja siempre espacio positivo bajo la barra flotante y mídelo en una prueba.
 

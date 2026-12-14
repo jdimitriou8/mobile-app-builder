@@ -75,7 +75,7 @@ function Field({ label, testID, ...rest }: { label: string; testID: string } & R
 const styles = StyleSheet.create({
   h1: { fontFamily: fonts.title, fontSize: 22, color: colors.ink },
   label: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.ink, marginBottom: 4 },
-  input: { minHeight: MIN_TOUCH, borderWidth: 1, borderColor: colors.lineDark, borderRadius: 12, paddingHorizontal: 12, backgroundColor: "#fff", fontFamily: fonts.body, fontSize: 15, color: colors.ink },
+  input: { minHeight: MIN_TOUCH, borderWidth: 1, borderColor: colors.lineDark, borderRadius: 12, paddingHorizontal: 12, backgroundColor: "#fff", fontFamily: fonts.body, fontSize: 16, color: colors.ink },
   error: { fontFamily: fonts.bodyMedium, color: colors.redDark, backgroundColor: "#f6e3e0", padding: 10, borderRadius: 10, marginBottom: 10 },
   info: { fontFamily: fonts.bodyMedium, color: "#2f5a35", backgroundColor: "#d9e8d6", padding: 10, borderRadius: 10, marginBottom: 10 },
   small: { fontFamily: fonts.body, fontSize: 12, color: colors.muted, marginTop: 12 },
