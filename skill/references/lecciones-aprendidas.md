@@ -1,4 +1,5 @@
 # Lecciones aprendidas en pruebas reales (leer antes de la Etapa 4)
+Las lecciones técnicas aplican **según las herramientas que el usuario haya elegido** (por ejemplo, las de Supabase solo si usa Supabase). Las de comunicación y proceso (26 a 29) aplican siempre.
 1. **`npx expo install` puede estar bloqueado** por la red del entorno. Instala con `npm install paquete@versión` usando las versiones de `node_modules/expo/bundledNativeModules.json`.
 2. **No crees un `+html.tsx` personalizado** en Expo Router estático: la página se ve pero se pierde el JavaScript. Agrega las etiquetas PWA con un script posterior a la exportación.
 3. **Crea el cliente de Supabase de forma diferida** (en la primera llamada, no al importar el archivo). Al exportar la web, la página se prepara en un servidor sin almacenamiento del navegador y la exportación falla con "window is not defined".
@@ -23,4 +24,9 @@
 22. **Una sola fuente para las imágenes de producto** (un componente usado en todas las pantallas: catálogo, detalle, carrito, pedidos y asistente).
 23. **iPhone y teclado:** campos de texto de 16 px o más (si no, Safari hace zoom), ocultar la barra de pestañas con el teclado abierto y ajustar la altura a `visualViewport`. Deja siempre espacio positivo bajo la barra flotante y mídelo en una prueba.
 24. **Expo Go sin costo:** si la app solo usa módulos incluidos en Expo Go, se publica con EAS Update (flujo manual de GitHub con el token como secreto, nunca en el chat) y se revisa el paquete en busca de llaves secretas antes de subirlo. Todo comportamiento solo-web necesita su equivalente nativo (por ejemplo, el teclado).
+25. **Pruebas con compañeros (n=9, SUS 93.6):** aun con buen puntaje aparecieron fallos de lógica (envío duplicado, asistente que confunde temas, textos cortados). Siempre pide a otra persona que haga el flujo completo y registra sus hallazgos.
+26. **No supongas:** en las pruebas reales el agente llegó a dar por hecho GitHub, la base de datos y el tipo de distribución. En la v2 todo eso se pregunta (con costos) y se registra como decisión del usuario.
+27. **No supongas la información del negocio:** con una descripción vaga («negocio de peluches y quiero vender») se hacen preguntas de seguimiento (máx. 3 por mensaje) y los datos dudosos quedan «pendientes de confirmar» (`references/no-suponer.md`).
+28. **Lenguaje simple:** el usuario no técnico no necesita saber qué comando corriste; dile qué lograste, qué necesitas de él y el siguiente paso. El detalle va a la bitácora.
+29. **Pedidos de pasos al usuario:** de uno en uno, con el texto exacto del botón; nunca pidas contraseñas o tokens en el chat.
 

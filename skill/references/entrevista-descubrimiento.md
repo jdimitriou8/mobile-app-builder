@@ -1,5 +1,6 @@
 # Banco de preguntas · Descubrimiento
-Hazlas por bloques; adapta el lenguaje al nivel del usuario. Si responde "no sé", ofrece 2 o 3 opciones y deja que elija.
+**Reglas:** máximo **3 preguntas por mensaje**; empieza por lo obligatorio (qué vende, a quién, cómo vende hoy, problema, qué tendría la app, presupuesto) y deja el resto para después. Adapta el lenguaje al nivel del usuario. **No supongas nada** (`references/no-suponer.md`): si responde "no sé" o algo vago, ofrece 2 o 3 opciones concretas, deja que elija y marca el dato «pendiente de confirmar» en `docs/ficha-del-proyecto.md`. Cada vez que cierres un bloque, repite en 2 o 3 líneas lo entendido y pide confirmación.
+**Preguntas «de apertura» cuando la descripción es de una sola frase** (ejemplo: «tengo un negocio de X y quiero vender»): ¿qué vendes exactamente (2 o 3 ejemplos)? · ¿quién te compra? · ¿cómo vendes hoy?
 
 **Bloque A · El negocio**
 1. ¿Cómo se llama y qué vende u ofrece? ¿Desde cuándo opera y en qué ciudad/país?
@@ -28,4 +29,4 @@ Hazlas por bloques; adapta el lenguaje al nivel del usuario. Si responde "no sé
 14. Opciones según el caso: recomendador, asistente conversacional, clasificación de imágenes, predicción de demanda, generación de textos. ¿Cuál aporta más valor con el menor costo?
 15. ¿Qué datos necesita y qué pasa si el modelo se equivoca?
 
-Cierra con un resumen de 10 líneas y pide confirmación antes de pasar a Requisitos.
+Cierra con un resumen de 10 líneas, indica qué datos siguen pendientes (`scripts/pendientes.sh`) y pide confirmación antes de pasar a Requisitos.

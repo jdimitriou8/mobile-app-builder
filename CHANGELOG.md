@@ -49,3 +49,13 @@
 - Nuevo requisito del usuario: presentar la app en Expo Go (iPhone) sin costo, manteniendo la PWA como respaldo. Se agregó a la Etapa 6 (distribución) una ruta opcional «Expo Go + EAS Update»: revisar compatibilidad (SDK y librerías), publicar con un flujo manual de GitHub que guarda el token SOLO como secreto de GitHub, y un revisor que falla si el paquete publicado lleva llaves secretas.
 - Aprendizajes: (1) una app Expo que solo usa módulos incluidos en Expo Go no necesita build nativo; (2) en el celular Supabase necesita `react-native-url-polyfill`; (3) cada comportamiento solo-web (zonas seguras CSS, `visualViewport`) debe tener su equivalente nativo (teclado con `Keyboard`); (4) publicar con tokens: nunca en el chat, usar secretos de GitHub y revisar el paquete antes de subirlo.
 
+
+## v2.0 (2026-12-14)
+Motivo general: el skill debe servir a cualquier persona, también a quien no sabe nada de tecnología, y no debe dar nada por hecho.
+- NO SUPONER información: el agente solo usa datos que la persona respondió. Respuestas vagas ("tengo un negocio de peluches y quiero vender", "no sé", "lo que sea") se resuelven con preguntas de seguimiento (máx. 3 por mensaje) o proponiendo opciones; lo no confirmado queda "Pendiente de confirmar". Nuevos: `references/no-suponer.md`, `assets/ficha-proyecto-plantilla.md`, `scripts/pendientes.sh` (bloquea el avance si hay pendientes).
+- NO SUPONER herramientas: la Etapa 0 pregunta dónde guardar el proyecto y cómo versionarlo (GitHub, otra herramienta o carpeta + zip). `init-project.sh` ya no ejecuta `git init` salvo con `--git`; nunca se usa `git remote` antes de preguntar. Nuevo `scripts/respaldo-zip.sh`. Hosting, base de datos y tipo de distribución (PWA, Expo Go, APK, tiendas) se preguntan con opciones y costos: `references/opciones-y-costos.md`.
+- Lenguaje simple: los mensajes dicen solo ✅ qué logré, 🙋 qué necesito, ➡️ siguiente paso; el detalle técnico va a la bitácora. Nuevo `references/comunicacion-simple.md`.
+- Verificación: `validate-skill.py` ahora comprueba la rúbrica completa (YAML, 7 etapas, reglas clave, referencias, scripts, CHANGELOG con v2, lecciones, enlaces rotos). Nuevo `scripts/probar-skill.sh` que prueba el comportamiento de los scripts.
+- Prueba de la skill: conversación simulada con una persona de respuestas vagas en `references/ejemplo-conversacion-vaga.md` (simulación escrita por el agente siguiendo el skill, no una ejecución con una persona real).
+- Nueva guía `references/expo-go-eas-update.md` (Expo Go + EAS Update sin costo) y lecciones 25–29 (pruebas con compañeros, no suponer, lenguaje simple, un paso a la vez y nunca pedir contraseñas en el chat).
+- Plantillas y referencias existentes ajustadas para no asumir GitHub ni Supabase.

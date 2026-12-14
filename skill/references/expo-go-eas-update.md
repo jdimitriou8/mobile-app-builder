@@ -1,0 +1,8 @@
+# Opcional · Abrir la app en Expo Go con EAS Update (gratis)
+Úsalo cuando el usuario necesite **presentar en su celular** sin que su computador esté encendido. Primero pregunta si lo quiere y explica que **la PWA sigue como respaldo**.
+1. **Compatibilidad:** la app solo debe usar módulos incluidos en Expo Go. Revisa la versión de Expo (SDK) y las librerías; el paquete debe exportarse sin errores (`expo export --platform ios`). En el celular, Supabase necesita `react-native-url-polyfill`; todo comportamiento solo-web (zonas seguras CSS, ajuste del teclado) necesita su equivalente nativo.
+2. **Configuración:** `eas.json` con un canal `preview`, `expo-updates` instalado y `runtimeVersion` en `app.json`.
+3. **El usuario hace (guíalo uno a uno, sin pedir nada en el chat):** crear cuenta gratuita en expo.dev → crear el proyecto y copiar su *Project ID* (no es secreto) → crear un *token de acceso* y guardarlo **solo** como secreto del servicio donde corre la publicación (por ejemplo, secretos de GitHub Actions), nunca en el chat ni en el código.
+4. **Publicar:** un flujo manual (botón) que corre pruebas, escáner de secretos y una **revisión del paquete** (falla si hay claves secretas; solo la clave pública puede aparecer) y luego `eas update --branch preview`.
+5. **Abrir:** instalar Expo Go, iniciar sesión con la misma cuenta y abrir el enlace `exp://u.expo.dev/<ProjectID>?channel-name=preview` o escanear el QR de expo.dev.
+6. **Límites a decir con honestidad:** Expo Go solo abre su versión de SDK; no hay desenfoque de vidrio; si no pudiste probarlo en un teléfono real, dilo y pide una prueba al usuario. Ten un plan B (PWA o `expo start --tunnel`).
