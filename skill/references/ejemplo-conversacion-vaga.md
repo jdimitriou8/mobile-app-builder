@@ -1,7 +1,7 @@
 # Ejemplo de conversación con una persona que da respuestas vagas (evidencia de la regla «no suponer»)
 **Qué es:** simulación escrita por el agente siguiendo el `SKILL.md` v2, con una persona ficticia, **Marta**, que no sabe de tecnología. No es una conversación real con una persona ni una ejecución automática: sirve para mostrar cómo debe comportarse la skill y como guion de revisión. Los datos son inventados para el ejemplo.
 
-**Formato de la skill en cada turno:** ✅ lo que logró · 🙋 lo que necesita · ➡️ siguiente paso. Máximo 3 preguntas por mensaje.
+**Formato de la skill en cada turno:** ✅ lo que logró · 🙋 lo que necesita · ➡️ siguiente paso. Todas las preguntas que faltan van juntas en una sola tanda, sin repetir las ya respondidas.
 
 ---
 **Marta:** Hola, tengo un negocio de peluches y quiero vender.
@@ -102,7 +102,25 @@ C) **Solo una carpeta en tu computador**, con copias comprimidas (zip) al termin
 
 ## Revisión contra las reglas (marca de la simulación)
 - [x] Nunca inventó producto, público, precios ni funciones; todo lo dudoso quedó «pendiente de confirmar».
-- [x] Máximo 3 preguntas por mensaje.
+- [x] Una sola tanda de preguntas por tema, sin repetir las ya respondidas (v2.1).
 - [x] Ante «no sé» y «lo que sea», ofreció 2 a 4 opciones o preguntas fáciles, y esperó la elección.
 - [x] No usó GitHub ni `git` antes de que Marta eligiera; se adaptó a «carpeta + zip».
 - [x] Mensajes cortos, sin comandos ni narración del proceso.
+
+## Anexo v2.1 · «Ya lo tengo definido» y preguntas repetidas (simulación)
+Origen: prueba de portabilidad con dos compañeras. Simulación escrita por el agente siguiendo el skill, no una ejecución con una persona real.
+
+**Persona (ficticia, Lucía):** «Vendo bufandas tejidas en Cuenca. El precio y el público ya los tengo definidos, solo falta la app.»
+
+**Skill (una sola tanda, sin repetir lo dicho):**
+> ✅ Anoté: vendes bufandas tejidas en Cuenca.
+> 🙋 Para dejar «precio» y «público» anotados necesito el dato concreto (una frase cada uno):
+> 1. ¿Cuánto cuesta tu bufanda más vendida?
+> 2. ¿Quién es tu cliente típico?
+> 3. ¿Cómo vendes hoy y cuánto puedes gastar al mes (aunque sea $0)?
+> ➡️ Con eso sigo.
+
+**Lucía:** «Entre $15 y $25. Mujeres de 25 a 45 años. Por Instagram. $0.»
+**Skill:** «Gracias: precio $15–$25, mujeres de 25 a 45, Instagram, $0. ¿Es correcto?» (no vuelve a preguntar qué vende ni la ciudad)
+
+**Variante:** si Lucía responde «el precio luego te lo digo», el precio queda **Pendiente de confirmar** (no se insiste ni se pregunta nada más sobre lo que sí respondió).

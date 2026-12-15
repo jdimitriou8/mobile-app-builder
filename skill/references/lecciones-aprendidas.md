@@ -30,3 +30,5 @@ Las lecciones técnicas aplican **según las herramientas que el usuario haya el
 28. **Lenguaje simple:** el usuario no técnico no necesita saber qué comando corriste; dile qué lograste, qué necesitas de él y el siguiente paso. El detalle va a la bitácora.
 29. **Pedidos de pasos al usuario:** de uno en uno, con el texto exacto del botón; nunca pidas contraseñas o tokens en el chat.
 
+30. **No repitas preguntas ni las repartas en varios mensajes:** en la prueba de portabilidad con dos compañeras, el agente volvió a preguntar datos ya dichos y soltó las preguntas de a pocas, alargando la conversación. Revisa lo ya respondido (chat y ficha), pregunta solo lo que falta y todo junto en una sola tanda.
+31. **«Ya lo tengo definido» no es un dato:** si la persona lo dice sin dar cifras, una pregunta de validación por aspecto clave (precio, público, qué vende), todas juntas; si no responde, queda pendiente de confirmar. Así se evita tanto suponer como interrogar de más.

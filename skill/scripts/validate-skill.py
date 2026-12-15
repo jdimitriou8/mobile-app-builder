@@ -22,7 +22,7 @@ check(len(t.splitlines()) <= 500, f"SKILL.md corto ({len(t.splitlines())} línea
 etapas = ["Etapa 0", "Etapa 1 · Descubrimiento", "Etapa 2 · Requisitos", "Etapa 3 · Arquitectura y diseño", "Etapa 4 · Construcción", "Etapa 5 · Pruebas y seguridad", "Etapa 6 · Distribución y publicación"]
 for e in etapas:
     check(f"## {e}" in t, f"Etapa presente: {e}", f"Falta la etapa: {e}")
-for rule, pat in [("regla NO SUPONER", "NO SUPONER"), ("máximo 3 preguntas por mensaje", "3 preguntas por mensaje"), ("«pendiente de confirmar»", "pendiente de confirmar"), ("lenguaje simple sin narrar el proceso", "NO NARRES"), ("preguntar herramientas (GitHub, hosting, base de datos, distribución)", "No uses GitHub, Supabase"), ("bitácora", "ERROR-AGENTE"), ("escáner de secretos", "scan-secrets.sh")]:
+for rule, pat in [("regla NO SUPONER", "NO SUPONER"), ("una sola tanda de preguntas sin repetir", "Una sola tanda de preguntas"), ("validación de «ya lo tengo definido»", "ya lo tengo definido"), ("«pendiente de confirmar»", "pendiente de confirmar"), ("lenguaje simple sin narrar el proceso", "NO NARRES"), ("preguntar herramientas (GitHub, hosting, base de datos, distribución)", "No uses GitHub, Supabase"), ("bitácora", "ERROR-AGENTE"), ("escáner de secretos", "scan-secrets.sh")]:
     check(pat in t, f"Regla presente: {rule}", f"Falta la regla: {rule}")
 
 refs = sorted((d / "references").glob("*.md")) if (d / "references").exists() else []

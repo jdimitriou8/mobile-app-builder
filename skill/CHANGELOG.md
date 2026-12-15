@@ -59,3 +59,9 @@ Motivo general: el skill debe servir a cualquier persona, también a quien no sa
 - Prueba de la skill: conversación simulada con una persona de respuestas vagas en `references/ejemplo-conversacion-vaga.md` (simulación escrita por el agente siguiendo el skill, no una ejecución con una persona real).
 - Nueva guía `references/expo-go-eas-update.md` (Expo Go + EAS Update sin costo) y lecciones 25–29 (pruebas con compañeros, no suponer, lenguaje simple, un paso a la vez y nunca pedir contraseñas en el chat).
 - Plantillas y referencias existentes ajustadas para no asumir GitHub ni Supabase.
+
+## v2.1 (2026-12-15)
+Motivo: la prueba de portabilidad con dos compañeras mostró dos fallas: el agente repetía preguntas ya respondidas y las soltaba en varios mensajes, y aceptaba «ya lo tengo definido» sin datos concretos.
+- Una sola tanda de preguntas: antes de preguntar se revisa lo ya dicho (chat y ficha) y se pregunta solo lo que falta, todo junto en un único mensaje agrupado por tema. Se reemplaza la regla «máximo 3 preguntas por mensaje», que alargaba la conversación. Nunca se repite una pregunta respondida; si hay que confirmar, se cita lo dicho.
+- «Ya lo tengo definido»: si no da el dato concreto, UNA pregunta de validación por aspecto clave (precio, público, qué vende), todas juntas y sin alargar; si no responde, queda «pendiente de confirmar».
+- Actualizados SKILL.md, `references/no-suponer.md`, `entrevista-descubrimiento.md`, `comunicacion-simple.md` y el ejemplo (con anexo v2.1, simulación escrita por el agente). Lecciones 30 y 31. El validador comprueba ambas reglas (30 comprobaciones).

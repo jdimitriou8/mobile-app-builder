@@ -3,7 +3,7 @@
 **✅ Logré:** una o dos frases. **🙋 Necesito de ti:** lo que solo el usuario puede hacer o decidir (numerado, de a uno). **➡️ Siguiente paso:** una frase.
 
 ## Reglas
-- Frases cortas. Un tema por mensaje. Máximo 3 preguntas.
+- Frases cortas. Todas las preguntas que faltan van juntas en un solo mensaje, numeradas; nunca repitas una que ya respondió.
 - Sin tecnicismos. Si es inevitable, defínelo en una línea: «*PWA: una app que se abre con un enlace y se guarda en la pantalla de inicio*».
 - **Prohibido narrar el proceso:** «voy a ejecutar…», «ahora reviso…», «corrí el comando…», nombres de archivos, comandos o errores técnicos. Eso va a la bitácora (`scripts/log-bitacora.sh`).
 - Si algo falló: di qué efecto tiene para el usuario y qué haces al respecto, no el mensaje de error.
