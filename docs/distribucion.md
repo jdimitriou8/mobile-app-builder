@@ -25,8 +25,8 @@
 - **Android (Chrome):** abre el enlace → menú ⋮ → «Instalar app» / «Añadir a la pantalla de inicio».
 - **iPhone (Safari):** abre el enlace → botón Compartir → «Añadir a pantalla de inicio».
 
-## Expo Go (solo presentación del día 16)
-- Guía completa y paso a paso: `docs/expo-go.md`. Publicación en la nube con EAS Update (plan gratuito, $0) mediante el flujo manual de GitHub «Publicar en Expo Go».
-- Compatibilidad revisada: Expo SDK 58, solo librerías incluidas en Expo Go; la app se empaqueta para iPhone sin errores. Falta que el usuario la abra en su iPhone y confirme (ver límites en `docs/expo-go.md`).
-- La **PWA sigue siendo la distribución principal y el respaldo**; no se modificó su publicación.
-
+## Expo Go: versión final publicada (requisito del curso)
+La **versión final de la app está publicada en Expo Go** (EAS Update, plan gratuito, $0) y es la que se presenta en clase. Proyecto Expo: SUPPLEFIT, canal `preview`, runtime 0.1.0, publicada desde el commit `54a87ba` con el flujo de GitHub «Publicar en Expo Go» (ejecución en verde). Evidencia: `bitacora/evidencias/90-expo-go-vista-dueno.jpg` (la app abierta en Expo Go en un iPhone).
+- **Por qué la PWA para las pruebas:** para que los 9 testers probaran sin fricción. Con Expo Go cada tester necesita instalar Expo Go y tener acceso al proyecto de Expo; en iPhone fue un obstáculo real y varios compañeros no pudieron abrirla. La PWA corre en cualquier navegador con solo un enlace, es el mismo código y el mismo backend, así que las pruebas valen para la versión de Expo Go.
+- **Qué se muestra en la presentación:** la app corriendo en Expo Go en el iPhone del autor. La PWA queda como respaldo.
+- Guía completa y paso a paso: `docs/expo-go.md`. Compatibilidad: Expo SDK 58, solo librerías incluidas en Expo Go (sin development build).

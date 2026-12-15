@@ -1,5 +1,5 @@
-# Abrir SUPPLEFIT en Expo Go (solo para la presentación del día 16)
-Los testers siguen usando la **PWA** (https://jdimitriou8.github.io/mobile-app-builder/); esto es un respaldo aparte, **sin costo** (cuenta gratis de Expo + plan gratuito de EAS Update). La PWA no se toca.
+# Abrir SUPPLEFIT en Expo Go (versión final, requisito del curso)
+La app final está publicada en Expo Go y se presenta desde ahí. Los testers usaron la **PWA** (https://jdimitriou8.github.io/mobile-app-builder/) porque en iPhone Expo Go exige acceso al proyecto y era complicado para todos; es el mismo código. Todo **sin costo** (cuenta gratis de Expo + plan gratuito de EAS Update).
 
 ## 1. ¿Es compatible con Expo Go? (revisado)
 - La app usa **Expo SDK 58** (React Native 0.88). Todas las librerías son de las que Expo Go ya trae (rutas, fuentes, almacenamiento, gráficos SVG, áreas seguras) más JavaScript puro de Supabase. **No usa módulos nativos propios**, así que no necesita «development build».
